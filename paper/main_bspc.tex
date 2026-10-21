@@ -1,12 +1,3 @@
-% OrganPrompt -- manuscript prepared for submission to
-% Biomedical Signal Processing and Control (Elsevier, ISSN 1746-8094).
-%
-% Derived from main_short.tex. The body text, layout, class and figures are
-% unchanged; only the title page, abstract paragraphing, keywords, back-matter
-% declarations and appendix numbering differ, to follow the journal's
-% Guide for Authors (see ../Guide for authors ... .pdf in the repo root).
-%
-% Build: cd paper && pdflatex main_bspc && bibtex main_bspc && pdflatex main_bspc && pdflatex main_bspc
 
 \documentclass[10pt]{article}
 
@@ -31,19 +22,13 @@
 \usepackage{xurl}
 \usepackage{tikz}
 \usetikzlibrary{positioning}
-% Figure palette (validated; see scripts/_figstyle.py and the figure scripts)
 \definecolor{opblue}{HTML}{3B6EA5}
 \definecolor{opbrick}{HTML}{B4543A}
 \definecolor{opink}{HTML}{1A1A1A}
 
-% figures_for_upload/ holds the flat-named copies the Overleaf project expects,
-% so this file builds both here and there. Entries that do not exist are skipped.
 \graphicspath{{./}{figures/}{figures_for_upload/}}
 
 \newcommand{\org}[1]{\texttt{#1}}
-% Revision placeholders: every number still waiting on the pre-registered
-% reruns (docs/preregistration/2026-09-29-revision-rerun.md) is wrapped in
-% \pending, which prints red so none can survive into the submitted PDF.
 \newcommand{\pending}[1]{\textcolor{red}{#1}}
 \newcommand{\code}[1]{\texttt{#1}}
 
@@ -56,13 +41,6 @@
 \renewcommand{\textfraction}{0.06}
 \renewcommand{\floatpagefraction}{0.80}
 
-% ---------------------------------------------------------------------------
-% Title page. The Guide for Authors requires: article title; given name(s) and
-% family name(s) of each author; affiliations below the author names, keyed by a
-% lower-case superscript letter, each with full name and postal address
-% including the country; and a clearly indicated corresponding author whose
-% email address appears on the title page.
-% ---------------------------------------------------------------------------
 \title{\bfseries OrganPrompt: Text-Prompted Organ Localization in CT from Coarse Patch-Level Supervision, with an Exploratory Application to Vertebral Metastasis Proximity}
 
 \author[a]{Arnav Sangle\thanks{Corresponding author.
@@ -72,13 +50,9 @@
 TX 75063, United States}
 \date{}
 
-
 \begin{document}
 \maketitle
 
-% The Guide for Authors caps the abstract at 250 words, asks
-% that it stand alone, and asks that it avoid references and non-standard
-% abbreviations. Kept as a single unstructured paragraph.
 \begin{abstract}
 Organ segmentation in CT underpins radiotherapy planning and surgical guidance,
 yet it rests on voxel-level labels traced by hand for every structure a model is
@@ -102,8 +76,6 @@ distance from each vertebra placed an anatomically expected organ at mean rank
 concentrated in two organ classes.
 \end{abstract}
 
-% 1 to 7 keywords required; single words preferred, and keywords joined by
-% "and" or "of" are to be avoided.
 \begin{center}
 \begin{minipage}{0.86\textwidth}
 {\small\noindent\textbf{Keywords:} Segmentation \textperiodcentered{}
@@ -113,7 +85,6 @@ Vision--language model \textperiodcentered{} Computed tomography
 \end{minipage}
 \end{center}
 
-% Title page stands alone; the body starts on the next page.
 \clearpage
 
 \section{Introduction}
@@ -1357,13 +1328,7 @@ position-invariant morphological cues and validating on an independent cohort
 with lesion-level delineation are what the method most needs before any clinical
 claim.
 
-% ---------------------------------------------------------------------------
-% Back matter, in the order the Guide for Authors asks for. Acknowledgements
-% must be a separate section directly before the reference list, and the
-% generative-AI declaration must be a new section before the reference list.
-% ---------------------------------------------------------------------------
-
-\section*{CRediT authorship contribution statement}
+\section*{Credit authorship contribution statement}
 \textbf{Arnav Sangle:} Conceptualization, Methodology, Software, Validation,
 Formal analysis, Investigation, Data curation, Writing -- original draft,
 Writing -- review and editing, Visualization.
@@ -1372,9 +1337,6 @@ Writing -- review and editing, Visualization.
 The author declares no known competing financial interests or personal
 relationships that could have appeared to influence the work reported in this
 paper.
-% NOTE(authors): the journal also requires this to be completed in the online
-% declarations tool and uploaded as a .doc/.docx at the "attach/upload files"
-% step. The statement here does not replace that upload.
 
 \section*{Funding}
 This research did not receive any specific grant from funding agencies in the
@@ -1391,23 +1353,7 @@ reproducible from the scripts named in the text. All three collections are
 publicly available and fully de-identified, so no institutional review board
 approval or informed consent was required for this study.
 
-% TODO(authors): generative-AI declaration. The guide requires a section here
-% only if generative AI was used in preparing the manuscript, and explicitly
-% exempts basic grammar, spelling and reference tools. If you have nothing to
-% disclose, delete this comment block. Otherwise uncomment and complete it with
-% the journal's own template wording:
-%
-% \section*{Declaration of generative AI and AI-assisted technologies in the
-% manuscript preparation process}
-% During the preparation of this work the author(s) used [NAME OF TOOL /
-% SERVICE] in order to [REASON]. After using this tool/service, the author(s)
-% reviewed and edited the content as needed and take(s) full responsibility for
-% the content of the published article.
-
 \section*{Acknowledgements}
-% TODO(author): add anyone else who helped with the research, writing or
-% proofreading. The guide requires acknowledgements to appear here and nowhere
-% else -- not on the title page and not as a footnote to the title.
 The author thanks Dr.\ Xin Du for feedback and discussion during the development
 of this work.
 
@@ -1418,8 +1364,6 @@ of this work.
 
 \appendix
 
-% The guide asks for appendices lettered A, B, ... with tables, figures and
-% equations numbered separately within each: Table A.1, Fig. A.1, Eq. (A.1).
 \numberwithin{table}{section}
 \numberwithin{figure}{section}
 \numberwithin{equation}{section}

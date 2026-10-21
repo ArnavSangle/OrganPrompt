@@ -1,0 +1,25 @@
+{
+  // Keep VS Code from watching and indexing the large data trees
+  // (DICOM/NIfTI volumes, multi-GB checkpoints, the venv, generated outputs).
+  "files.watcherExclude": {
+    "**/data/**": true,
+    "**/checkpoints/**": true,
+    "**/results/**": true,
+    "**/figures/**": true,
+    "**/.venv/**": true,
+    "**/.superpowers/**": true,
+    "**/__pycache__/**": true
+  },
+  "search.exclude": {
+    "**/data/**": true,
+    "**/checkpoints/**": true,
+    "**/.venv/**": true
+  },
+  "python.analysis.exclude": [
+    "**/data",
+    "**/checkpoints",
+    "**/results",
+    "**/figures",
+    "**/.venv"
+  ]
+}
