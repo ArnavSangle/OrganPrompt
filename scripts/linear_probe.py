@@ -28,6 +28,11 @@ backbone, AdamW lr 1e-3, wd 1e-4, batch 64, 5 epochs, best epoch by val loss.
     python scripts/linear_probe.py eval --method probe --root ...
     python scripts/linear_probe.py eval --method organprompt --root ...
     python scripts/linear_probe.py select      # checkpoint re-selection on val
+
+Second-round revision (Reviewer 6), both reading the thresholds above, not retuning:
+
+    python scripts/linear_probe.py perslice --method organprompt   # pt 1: per-item IoU by volume
+    python scripts/linear_probe.py absent --method organprompt     # pt 4: masks on organ-absent slices
 """
 import argparse
 import json
@@ -308,11 +313,8 @@ def _collect(ds, score, limit):
     return pairs
 
 
-def evaluate(a):
-    if _skip([Path(a.out or f"results/equal_supervision/{a.method}.json")], a):
-        return
-    from src.data.totalsegmentator import load_totalsegmentator
-    _, val_ds, test_ds = load_totalsegmentator(a.root, top_k=a.top_k, include_masks=True)
+def _make_scorer(a):
+    """score(img, lab) -> raw (224,224) map for a.method, as `eval` scores it."""
     if a.method == "probe":
         ck = torch.load(Path(a.probe_dir) / "head_best.pt", map_location="cpu",
                         weights_only=False)
@@ -324,8 +326,16 @@ def evaluate(a):
         def score(img, lab):
             logit = head(feats(img.unsqueeze(0).to(a.device)))[0, :, lab]
             return upsample_patch_map(torch.sigmoid(logit))
-    else:
-        score = _organprompt_scorer(_backbone(a.device, a.checkpoint), a.device)
+        return score
+    return _organprompt_scorer(_backbone(a.device, a.checkpoint), a.device)
+
+
+def evaluate(a):
+    if _skip([Path(a.out or f"results/equal_supervision/{a.method}.json")], a):
+        return
+    from src.data.totalsegmentator import load_totalsegmentator
+    _, val_ds, test_ds = load_totalsegmentator(a.root, top_k=a.top_k, include_masks=True)
+    score = _make_scorer(a)
 
     print(f"[probe] scoring val ({a.method})", flush=True)
     val = _collect(val_ds, score, a.limit)
@@ -348,10 +358,141 @@ def evaluate(a):
     print(f"[probe] wrote {out}", flush=True)
 
 
+# --- second-round revision (Reviewer 6, points 1 and 4) -----------------------
+#
+# Configuration fixed before any of these outputs existed. Neither subcommand
+# tunes anything: both read the validation-tuned thresholds the published
+# numbers already use (results/equal_supervision/<method>.json).
+ABSENT_SAMPLES_PER_CLASS = 5        # absent slices drawn per (test volume, class)
+ABSENT_SEED = 20261202
+
+
+def _val_thresholds(equal_dir, method):
+    """{class index: validation-tuned threshold} from the published eval JSON."""
+    d = json.loads((Path(equal_dir) / f"{method}.json").read_text())
+    by_name = {n: i for i, n in CLASS_NAMES.items()}
+    return {by_name[n]: float(t) for n, t in d["thresholds_val_tuned"].items()}
+
+
+def _as_eval_map(m):
+    """Maps are stored float16 by `_collect` before thresholding; match that exactly."""
+    return np.asarray(m).astype(np.float16).astype(np.float32)
+
+
+def sample_absent_slices(coverage, k, rng):
+    """(stratum, sorted slice indices) of up to k slices where the organ is absent.
+
+    `coverage` is the organ's voxel count per axial slice. If the organ is absent
+    from the whole scan the stratum is "scan_absent" and slices are drawn from
+    the whole scan; otherwise "slice_absent", drawn only where coverage is 0.
+    Returns (stratum, []) when the organ fills every slice.
+    """
+    coverage = np.asarray(coverage)
+    stratum = "scan_absent" if coverage.max() == 0 else "slice_absent"
+    pool = np.flatnonzero(coverage == 0)
+    if len(pool) == 0:
+        return stratum, []
+    pick = rng.choice(pool, size=min(k, len(pool)), replace=False)
+    return stratum, sorted(int(z) for z in pick)
+
+
+def slices_to_organ(z, coverage):
+    """Distance in slices from slice z to the nearest slice containing the organ."""
+    present = np.flatnonzero(np.asarray(coverage) > 0)
+    return int(np.abs(present - z).min()) if len(present) else None
+
+
+def perslice(a):
+    """Per-item test IoU/Dice under validation-tuned thresholds, tagged by volume,
+    so the paired probe-vs-OrganPrompt difference can be bootstrapped by volume."""
+    out = Path(a.out or f"results/revision2/perslice_{a.method}.json")
+    if _skip([out], a):
+        return
+    from scripts.eval_checkpoints import _compute_iou, _compute_dice
+    from src.data.totalsegmentator import load_totalsegmentator
+    _, _, test_ds = load_totalsegmentator(a.root, top_k=a.top_k, include_masks=True)
+    thr = _val_thresholds(a.equal_dir, a.method)
+    score = _make_scorer(a)
+    n = len(test_ds) if not a.limit else min(a.limit, len(test_ds))
+    records = []
+    for i in range(n):
+        img, lab, gt = test_ds[i]
+        item = test_ds.items[i]
+        g = np.asarray(gt) > 0.5
+        p = _as_eval_map(score(img, int(lab))) >= thr[int(lab)]
+        records.append({"volume": Path(item["volume_dir"]).name,
+                        "slice": int(item["slice_idx"]), "class": int(lab),
+                        "iou": _compute_iou(p, g), "dice": _compute_dice(p, g)})
+        if (i + 1) % 500 == 0:
+            print(f"[perslice]   {i + 1}/{n}", flush=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"method": a.method, "checkpoint": a.checkpoint,
+                               "thresholds": "validation-tuned, " + str(
+                                   Path(a.equal_dir) / f"{a.method}.json"),
+                               "records": records}, indent=1))
+    ious = [r["iou"] for r in records if r["iou"] is not None]
+    print(f"[perslice] {a.method}: {len(records)} items, mIoU {np.mean(ious):.4f} "
+          f"-> {out}", flush=True)
+
+
+def absent(a):
+    """Does a mask come back when the target organ is not on the slice?
+
+    For every test volume and class, draw ABSENT_SAMPLES_PER_CLASS slices on which
+    that organ's ground truth is empty, preprocess each exactly as the training
+    slices are (the class's HU window, resized to 224), score it for that class,
+    and threshold at the validation-tuned threshold. A slice is a false positive
+    if any pixel survives. Nothing here is tuned.
+    """
+    out = Path(a.out or f"results/revision2/absent_{a.method}.json")
+    if _skip([out], a):
+        return
+    import nibabel as nib
+    from scripts.precompute_slices import _apply_window_resize
+    from src.data.totalsegmentator import ORGAN_FILES, load_totalsegmentator
+    _, _, test_ds = load_totalsegmentator(a.root, top_k=a.top_k, include_masks=True)
+    volumes = sorted({Path(it["volume_dir"]) for it in test_ds.items},
+                     key=lambda p: p.name)
+    if a.limit:
+        volumes = volumes[:a.limit]
+    thr = _val_thresholds(a.equal_dir, a.method)
+    score = _make_scorer(a)
+    records = []
+    for vi, vol in enumerate(volumes):
+        ct_img = nib.load(vol / "ct.nii.gz")
+        ct = np.asarray(ct_img.dataobj)
+        dz = float(ct_img.header.get_zooms()[2])
+        for c, names in ORGAN_FILES.items():
+            merged = None
+            for n_ in names:
+                seg = np.asarray(nib.load(vol / "segmentations" / f"{n_}.nii.gz").dataobj) > 0
+                merged = seg if merged is None else (merged | seg)
+            coverage = merged.sum(axis=(0, 1))
+            rng = np.random.default_rng([ABSENT_SEED, int(vol.name[1:]), c])
+            stratum, zs = sample_absent_slices(coverage, ABSENT_SAMPLES_PER_CLASS, rng)
+            for z in zs:
+                x = torch.from_numpy(_apply_window_resize(ct, z, c).astype(np.float32))
+                m = _as_eval_map(score(x.unsqueeze(0).repeat(3, 1, 1), c))
+                pred = m >= thr[c]
+                gap = slices_to_organ(z, coverage)
+                records.append({"volume": vol.name, "class": c, "slice": z,
+                                "stratum": stratum, "positive": bool(pred.any()),
+                                "area_frac": float(pred.mean()),
+                                "slices_to_organ": gap,
+                                "mm_to_organ": None if gap is None else gap * dz})
+        print(f"[absent] {vi + 1}/{len(volumes)} {vol.name}", flush=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"method": a.method, "checkpoint": a.checkpoint,
+                               "samples_per_class": ABSENT_SAMPLES_PER_CLASS,
+                               "seed": ABSENT_SEED, "positive_rule": "any pixel >= "
+                               "validation-tuned threshold", "records": records}, indent=1))
+    print(f"[absent] {a.method}: {len(records)} slices -> {out}", flush=True)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("train", "eval", "select"):
+    for name in ("train", "eval", "select", "perslice", "absent"):
         s = sub.add_parser(name)
         s.add_argument("--root", default="data/TotalSeg/Totalsegmentator_dataset_v201")
         s.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -379,8 +520,20 @@ def main(argv=None):
     sel.add_argument("--checkpoint_dir", default="checkpoints/totalseg_patch_v5")
     sel.add_argument("--limit", type=int, default=0, help="items per split, 0 = all")
     sel.add_argument("--out", default=None)
+    for name in ("perslice", "absent"):
+        r = sub.choices[name]
+        r.add_argument("--method", choices=["probe", "organprompt"], required=True)
+        r.add_argument("--probe_dir", default="checkpoints/linear_probe")
+        r.add_argument("--checkpoint",
+                       default="checkpoints/totalseg_patch_v5/epoch_011_val3.4584.pt")
+        r.add_argument("--equal_dir", default="results/equal_supervision",
+                       help="where the published eval JSONs (and their thresholds) live")
+        r.add_argument("--limit", type=int, default=0,
+                       help="items (perslice) or volumes (absent), 0 = all")
+        r.add_argument("--out", default=None)
     a = ap.parse_args(argv)
-    {"train": train, "eval": evaluate, "select": select}[a.cmd](a)
+    {"train": train, "eval": evaluate, "select": select,
+     "perslice": perslice, "absent": absent}[a.cmd](a)
 
 
 if __name__ == "__main__":
