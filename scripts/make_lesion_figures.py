@@ -26,6 +26,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from scripts.analyze_lesions import by_level
+from scripts.analyze_validation import candidate_mk
 from src.data.scan_extent import level_rank
 
 OUT = Path(__file__).parent.parent / "figures" / "paper"
@@ -45,7 +46,8 @@ def rank_histogram(per_lesion, n=11):
         if v["rank"] is None:
             continue
         obs[v["rank"] - 1] += 1
-        exp += chance_rank_pmf(len(v["expected"]), n)
+        m, k = candidate_mk(v, n)
+        exp[:m] += chance_rank_pmf(k, m)
     return obs, exp
 
 # Two-hue categorical set, muted for print. Validated colorblind-safe: passes

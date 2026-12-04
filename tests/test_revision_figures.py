@@ -79,3 +79,9 @@ def test_cached_render_saves_once_and_reloads_identically(tmp_path, monkeypatch)
     assert len(calls) == 1
     assert again["p_organ"] == (3, 0) and again["distance_mm"] == pytest.approx(14.9)
     assert (again["organ"] == fake["organ"]).all()
+
+
+def test_rank_histogram_uses_each_lesions_returned_set():
+    per = {"a": {"rank": 1, "expected": ["x"], "ranking": ["x", "y", "z"]}}
+    _, chance = rank_histogram(per, n=11)
+    assert np.allclose(chance[:3], 1 / 3) and np.allclose(chance[3:], 0)

@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from scripts.analyze_validation import chance_rank, pair_splits
+from scripts.analyze_validation import candidate_mk, chance_rank, lesion_chance, pair_splits
 
 
 def _by_patient(per_lesion):
@@ -56,16 +56,17 @@ def clustered_bootstrap_ci(per_lesion, n_boot=5000, seed=0, alpha=0.05):
 def clustered_permutation_p(per_lesion, n_perm=20000, seed=0, n_organs=11):
     """(observed mean rank, chance mean rank, p), respecting per-lesion set size.
 
-    The null draws a fresh random ranking for every lesion, so a patient with many
-    lesions contributes many draws exactly as it does in the observed statistic.
-    That keeps the comparison like-for-like; the clustering correction lives in
-    the bootstrap interval, which is what a reader should quote alongside p.
+    The null draws a fresh random ordering of each lesion's own candidate set --
+    the organs the pipeline returned for it (candidate_mk) -- so a patient with
+    many lesions contributes many draws exactly as it does in the observed
+    statistic. That keeps the comparison like-for-like; the clustering correction
+    lives in the bootstrap interval, which is what a reader should quote alongside p.
     """
-    ks, obs = [], []
+    mks, obs = [], []
     for v in per_lesion.values():
         if v["rank"] is None:
             continue
-        ks.append(len(v["expected"]))
+        mks.append(candidate_mk(v, n_organs))
         obs.append(v["rank"])
     if not obs:
         return float("nan"), float("nan"), float("nan")
@@ -73,10 +74,11 @@ def clustered_permutation_p(per_lesion, n_perm=20000, seed=0, n_organs=11):
     rng = np.random.RandomState(seed)
     hits = 0
     for _ in range(n_perm):
-        tot = sum(rng.permutation(n_organs)[:k].min() + 1 for k in ks)
-        if tot / len(ks) <= observed:
+        tot = sum(rng.permutation(m)[:k].min() + 1 for m, k in mks)
+        if tot / len(mks) <= observed:
             hits += 1
-    return observed, float(np.mean([chance_rank(k) for k in ks])), (hits + 1) / (n_perm + 1)
+    chance = float(np.mean([chance_rank(k, m) for m, k in mks]))
+    return observed, chance, (hits + 1) / (n_perm + 1)
 
 
 def by_level(per_lesion):
@@ -85,11 +87,12 @@ def by_level(per_lesion):
     for v in per_lesion.values():
         if v["rank"] is None:
             continue
-        out.setdefault(v["level"], {"ranks": [], "k": len(v["expected"])})
+        out.setdefault(v["level"], {"ranks": [], "chances": []})
         out[v["level"]]["ranks"].append(v["rank"])
+        out[v["level"]]["chances"].append(lesion_chance(v))
     return {lvl: {"n": len(d["ranks"]),
                   "mean_rank": float(np.mean(d["ranks"])),
-                  "chance": chance_rank(d["k"])}
+                  "chance": float(np.mean(d["chances"]))}
             for lvl, d in out.items()}
 
 

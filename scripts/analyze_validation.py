@@ -55,6 +55,28 @@ def chance_rank(k, n_organs=11):
     return (n_organs + 1) / (k + 1)
 
 
+def candidate_mk(v, n_organs=11):
+    """(m, k) for a lesion's chance: m organs ranked, k of them expected.
+
+    The observed rank is taken among the organs the pipeline RETURNED -- an organ
+    competitive assignment reports absent is unranked -- so the null must permute
+    that same candidate set, not all 11 organs. Ranking among fewer candidates
+    gives smaller ranks by construction, and a null over all 11 overstates chance
+    (2.91 against 2.68 on the corrected per-lesion run). Records without a
+    "ranking" field fall back to all n_organs ranked.
+    """
+    if "ranking" not in v:
+        return n_organs, len(v["expected"])
+    ranked = v["ranking"]
+    return len(ranked), sum(o in v["expected"] for o in ranked)
+
+
+def lesion_chance(v, n_organs=11):
+    """Expected best rank under a random ordering of this lesion's candidates."""
+    m, k = candidate_mk(v, n_organs)
+    return chance_rank(k, m)
+
+
 def permutation_p(per_case, n_perm=20000, seed=0):
     """P(random rankings achieve mean rank <= observed), respecting per-case k."""
     rng = np.random.RandomState(seed)

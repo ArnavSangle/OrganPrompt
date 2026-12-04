@@ -23,7 +23,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from scripts.analyze_validation import chance_rank
+from scripts.analyze_validation import lesion_chance
 
 FACTORS = ("sex", "age", "primary", "lesion_type")
 
@@ -53,7 +53,7 @@ def _summarize(factor, group, lesions):
             "n_patients": len({v["case"] for v in lesions}),
             "n_lesions": len(lesions), "n_ranked": len(ranked),
             "mean_rank": float(np.mean([v["rank"] for v in ranked])) if ranked else None,
-            "chance": float(np.mean([chance_rank(len(v["expected"])) for v in ranked]))
+            "chance": float(np.mean([lesion_chance(v) for v in ranked]))
                       if ranked else None,
             "top1": sum(1 for v in ranked if v["rank"] == 1) / len(lesions)}
 

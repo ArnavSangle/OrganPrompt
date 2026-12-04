@@ -80,3 +80,32 @@ def test_per_level_breakdown_groups_by_vertebral_level():
     got = al.by_level(per_lesion)
     assert got["T2"]["n"] == 2 and got["T2"]["mean_rank"] == 2.0
     assert got["L1"]["n"] == 1 and got["L1"]["mean_rank"] == 2.0
+
+
+def test_chance_permutes_only_the_organs_the_pipeline_returned():
+    """An absent organ is unranked, so the observed rank is among the returned set.
+    The null must permute that same set: 4 returned organs with 1 expected among
+    them gives chance (4+1)/(1+1) = 2.5, not (11+1)/(2+1) = 4.0."""
+    v = {"a:0": {"case": "a", "rank": 1, "level": "T2",
+                 "expected": ["lung-left", "lung-right"],
+                 "ranking": ["lung-right", "heart", "liver", "spleen"]}}
+    _, chance, _ = al.clustered_permutation_p(v, n_perm=200, seed=0)
+    assert chance == 2.5
+    assert al.by_level(v)["T2"]["chance"] == 2.5
+
+
+def test_returned_set_null_is_calibrated():
+    """Ranks drawn uniformly from each lesion's own candidate set must not look
+    significant -- the null and the statistic share one candidate set."""
+    rng = np.random.RandomState(1)
+    per = {}
+    for i in range(80):
+        ranking = [f"o{j}" for j in range(7)]
+        expected = ["o0", "o1"]
+        order = rng.permutation(ranking)
+        rank = min(list(order).index(e) for e in expected) + 1
+        per[f"p{i}:0"] = {"case": f"p{i}", "rank": rank, "level": "T5",
+                          "expected": expected, "ranking": list(order)}
+    _, chance, p = al.clustered_permutation_p(per, n_perm=2000, seed=0)
+    assert abs(chance - 8 / 3) < 1e-12
+    assert p > 0.05

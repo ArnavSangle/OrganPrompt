@@ -1,0 +1,2028 @@
+{
+ "prereg": {
+  "n_volumes": 200,
+  "sample_seed": 20261202,
+  "split_seed": 42,
+  "min_volumes_per_pair": 10,
+  "statistic": "median",
+  "n_boot": 5000,
+  "boot_seed": 0
+ },
+ "summary_source": "results/lesion_validation_v2/summary.json",
+ "rankings": {
+  "T1": [
+   "lung-right",
+   "lung-left",
+   "heart",
+   "liver",
+   "spleen",
+   "pancreas",
+   "kidney-left",
+   "kidney-right",
+   "bladder",
+   "femur-right",
+   "femur-left"
+  ],
+  "T2": [
+   "lung-left",
+   "lung-right",
+   "heart",
+   "liver",
+   "spleen",
+   "pancreas",
+   "kidney-left",
+   "kidney-right",
+   "bladder",
+   "femur-right",
+   "femur-left"
+  ],
+  "T3": [
+   "lung-right",
+   "lung-left",
+   "heart",
+   "liver",
+   "spleen",
+   "kidney-left",
+   "kidney-right",
+   "pancreas",
+   "bladder",
+   "femur-right",
+   "femur-left"
+  ],
+  "T4": [
+   "lung-right",
+   "lung-left",
+   "heart",
+   "liver",
+   "spleen",
+   "kidney-left",
+   "kidney-right",
+   "pancreas",
+   "bladder",
+   "femur-left",
+   "femur-right"
+  ],
+  "T5": [
+   "lung-right",
+   "lung-left",
+   "heart",
+   "liver",
+   "spleen",
+   "kidney-left",
+   "kidney-right",
+   "pancreas",
+   "bladder",
+   "femur-right",
+   "femur-left"
+  ],
+  "T6": [
+   "lung-right",
+   "lung-left",
+   "heart",
+   "liver",
+   "spleen",
+   "kidney-left",
+   "kidney-right",
+   "pancreas",
+   "bladder",
+   "femur-left",
+   "femur-right"
+  ],
+  "T7": [
+   "lung-right",
+   "lung-left",
+   "heart",
+   "liver",
+   "spleen",
+   "kidney-left",
+   "kidney-right",
+   "pancreas",
+   "bladder",
+   "femur-left",
+   "femur-right"
+  ],
+  "T8": [
+   "lung-right",
+   "lung-left",
+   "heart",
+   "liver",
+   "spleen",
+   "kidney-left",
+   "kidney-right",
+   "pancreas",
+   "bladder",
+   "femur-left",
+   "femur-right"
+  ],
+  "T9": [
+   "lung-right",
+   "lung-left",
+   "heart",
+   "liver",
+   "spleen",
+   "kidney-left",
+   "kidney-right",
+   "pancreas",
+   "bladder",
+   "femur-left",
+   "femur-right"
+  ],
+  "T10": [
+   "lung-right",
+   "lung-left",
+   "heart",
+   "liver",
+   "spleen",
+   "kidney-left",
+   "kidney-right",
+   "pancreas",
+   "bladder",
+   "femur-left",
+   "femur-right"
+  ],
+  "T11": [
+   "lung-right",
+   "lung-left",
+   "liver",
+   "spleen",
+   "heart",
+   "kidney-left",
+   "kidney-right",
+   "pancreas",
+   "bladder",
+   "femur-left",
+   "femur-right"
+  ],
+  "T12": [
+   "lung-right",
+   "lung-left",
+   "liver",
+   "kidney-left",
+   "kidney-right",
+   "spleen",
+   "pancreas",
+   "heart",
+   "bladder",
+   "femur-left",
+   "femur-right"
+  ],
+  "L1": [
+   "lung-right",
+   "kidney-right",
+   "kidney-left",
+   "liver",
+   "lung-left",
+   "spleen",
+   "pancreas",
+   "heart",
+   "bladder",
+   "femur-left",
+   "femur-right"
+  ],
+  "L2": [
+   "kidney-right",
+   "kidney-left",
+   "pancreas",
+   "liver",
+   "lung-right",
+   "lung-left",
+   "spleen",
+   "heart",
+   "bladder",
+   "femur-left",
+   "femur-right"
+  ],
+  "L3": [
+   "kidney-right",
+   "kidney-left",
+   "pancreas",
+   "liver",
+   "spleen",
+   "lung-right",
+   "lung-left",
+   "heart",
+   "bladder",
+   "femur-left",
+   "femur-right"
+  ],
+  "L4": [
+   "kidney-right",
+   "kidney-left",
+   "pancreas",
+   "liver",
+   "spleen",
+   "bladder",
+   "lung-right",
+   "lung-left",
+   "femur-right",
+   "femur-left",
+   "heart"
+  ],
+  "L5": [
+   "kidney-left",
+   "kidney-right",
+   "bladder",
+   "pancreas",
+   "liver",
+   "femur-right",
+   "femur-left",
+   "spleen",
+   "lung-right",
+   "lung-left",
+   "heart"
+  ],
+  "S1": [
+   "bladder",
+   "kidney-left",
+   "kidney-right",
+   "femur-left",
+   "femur-right",
+   "pancreas",
+   "liver",
+   "spleen",
+   "lung-right",
+   "lung-left",
+   "heart"
+  ]
+ },
+ "pair_counts": {
+  "T1": {
+   "lung-left": 68,
+   "lung-right": 69,
+   "heart": 53,
+   "kidney-left": 41,
+   "kidney-right": 37,
+   "liver": 46,
+   "pancreas": 44,
+   "spleen": 45,
+   "femur-right": 23,
+   "bladder": 20,
+   "femur-left": 20
+  },
+  "T2": {
+   "lung-left": 108,
+   "lung-right": 109,
+   "bladder": 42,
+   "femur-left": 41,
+   "femur-right": 44,
+   "heart": 94,
+   "kidney-left": 80,
+   "kidney-right": 73,
+   "liver": 87,
+   "pancreas": 83,
+   "spleen": 86
+  },
+  "T3": {
+   "bladder": 43,
+   "femur-left": 42,
+   "femur-right": 45,
+   "heart": 101,
+   "kidney-left": 85,
+   "kidney-right": 77,
+   "liver": 94,
+   "lung-left": 112,
+   "lung-right": 112,
+   "pancreas": 89,
+   "spleen": 93
+  },
+  "T4": {
+   "bladder": 43,
+   "femur-left": 42,
+   "femur-right": 44,
+   "heart": 104,
+   "kidney-left": 86,
+   "kidney-right": 77,
+   "liver": 97,
+   "lung-left": 111,
+   "lung-right": 111,
+   "pancreas": 89,
+   "spleen": 95
+  },
+  "T5": {
+   "bladder": 43,
+   "femur-left": 42,
+   "femur-right": 44,
+   "heart": 109,
+   "kidney-left": 86,
+   "kidney-right": 77,
+   "liver": 102,
+   "lung-left": 113,
+   "lung-right": 113,
+   "pancreas": 89,
+   "spleen": 99
+  },
+  "T6": {
+   "bladder": 43,
+   "femur-left": 42,
+   "femur-right": 43,
+   "heart": 105,
+   "kidney-left": 86,
+   "kidney-right": 77,
+   "liver": 102,
+   "lung-left": 107,
+   "lung-right": 107,
+   "pancreas": 89,
+   "spleen": 99
+  },
+  "T7": {
+   "bladder": 47,
+   "femur-left": 45,
+   "femur-right": 46,
+   "heart": 110,
+   "kidney-left": 91,
+   "kidney-right": 82,
+   "liver": 107,
+   "lung-left": 110,
+   "lung-right": 110,
+   "pancreas": 94,
+   "spleen": 103
+  },
+  "T8": {
+   "bladder": 51,
+   "femur-left": 49,
+   "femur-right": 50,
+   "heart": 114,
+   "kidney-left": 95,
+   "kidney-right": 86,
+   "liver": 113,
+   "lung-left": 114,
+   "lung-right": 114,
+   "pancreas": 98,
+   "spleen": 109
+  },
+  "T9": {
+   "bladder": 55,
+   "femur-left": 53,
+   "femur-right": 54,
+   "heart": 118,
+   "kidney-left": 98,
+   "kidney-right": 90,
+   "liver": 117,
+   "lung-left": 118,
+   "lung-right": 118,
+   "pancreas": 102,
+   "spleen": 114
+  },
+  "T10": {
+   "bladder": 64,
+   "femur-left": 62,
+   "femur-right": 63,
+   "heart": 127,
+   "kidney-left": 109,
+   "kidney-right": 101,
+   "liver": 126,
+   "lung-left": 127,
+   "lung-right": 127,
+   "pancreas": 113,
+   "spleen": 123
+  },
+  "T11": {
+   "bladder": 69,
+   "femur-left": 67,
+   "femur-right": 68,
+   "heart": 127,
+   "kidney-left": 115,
+   "kidney-right": 107,
+   "liver": 129,
+   "lung-left": 128,
+   "lung-right": 128,
+   "pancreas": 119,
+   "spleen": 126
+  },
+  "T12": {
+   "bladder": 72,
+   "femur-left": 70,
+   "femur-right": 71,
+   "heart": 114,
+   "kidney-left": 113,
+   "kidney-right": 111,
+   "liver": 119,
+   "lung-left": 117,
+   "lung-right": 118,
+   "pancreas": 117,
+   "spleen": 116
+  },
+  "L1": {
+   "bladder": 73,
+   "femur-left": 71,
+   "femur-right": 72,
+   "heart": 100,
+   "kidney-left": 101,
+   "kidney-right": 102,
+   "liver": 105,
+   "lung-left": 102,
+   "lung-right": 103,
+   "pancreas": 105,
+   "spleen": 102
+  },
+  "L2": {
+   "bladder": 75,
+   "femur-left": 73,
+   "femur-right": 74,
+   "kidney-left": 92,
+   "kidney-right": 94,
+   "liver": 95,
+   "pancreas": 95,
+   "spleen": 92,
+   "heart": 89,
+   "lung-left": 90,
+   "lung-right": 92
+  },
+  "L3": {
+   "bladder": 78,
+   "femur-left": 76,
+   "femur-right": 77,
+   "kidney-left": 88,
+   "kidney-right": 90,
+   "liver": 92,
+   "pancreas": 90,
+   "spleen": 87,
+   "heart": 84,
+   "lung-left": 84,
+   "lung-right": 86
+  },
+  "L4": {
+   "bladder": 81,
+   "femur-left": 79,
+   "femur-right": 80,
+   "kidney-left": 88,
+   "kidney-right": 90,
+   "liver": 91,
+   "pancreas": 89,
+   "spleen": 85,
+   "heart": 82,
+   "lung-left": 82,
+   "lung-right": 84
+  },
+  "L5": {
+   "bladder": 85,
+   "femur-left": 83,
+   "femur-right": 84,
+   "kidney-left": 83,
+   "kidney-right": 85,
+   "liver": 86,
+   "pancreas": 83,
+   "spleen": 79,
+   "heart": 77,
+   "lung-left": 76,
+   "lung-right": 78
+  },
+  "S1": {
+   "bladder": 87,
+   "femur-left": 85,
+   "femur-right": 86,
+   "kidney-left": 81,
+   "kidney-right": 84,
+   "liver": 84,
+   "pancreas": 81,
+   "spleen": 77,
+   "heart": 75,
+   "lung-left": 74,
+   "lung-right": 76
+  }
+ },
+ "pair_medians": {
+  "T1": {
+   "lung-left": 8.93528581885764,
+   "lung-right": 6.184658062564,
+   "heart": 72.1404879384663,
+   "kidney-left": 251.87496898262836,
+   "kidney-right": 257.24453346961525,
+   "liver": 186.55452729650338,
+   "pancreas": 249.753292403334,
+   "spleen": 216.275865505146,
+   "femur-right": 510.41894557314384,
+   "bladder": 496.0493782487765,
+   "femur-left": 513.1400495021662
+  },
+  "T2": {
+   "lung-left": 2.1213203435596424,
+   "lung-right": 2.1213203435596424,
+   "bladder": 474.50668758629547,
+   "femur-left": 489.3794540027196,
+   "femur-right": 489.03484228764296,
+   "heart": 58.094737283159596,
+   "kidney-left": 237.88835058858737,
+   "kidney-right": 238.95240111787953,
+   "liver": 171.59108368443856,
+   "pancreas": 236.9145415545445,
+   "spleen": 199.00857667240453
+  },
+  "T3": {
+   "bladder": 458.6616399918354,
+   "femur-left": 471.94715537729485,
+   "femur-right": 471.9401445098732,
+   "heart": 45.743852045930716,
+   "kidney-left": 219.25156783932013,
+   "kidney-right": 221.81242075231043,
+   "liver": 159.3127218326685,
+   "lung-left": 2.598076211353316,
+   "lung-right": 2.1213203435596424,
+   "pancreas": 222.22792353797485,
+   "spleen": 182.26697451815016
+  },
+  "T4": {
+   "bladder": 439.11331111684603,
+   "femur-left": 452.97390211842406,
+   "femur-right": 454.18246601890917,
+   "heart": 34.920389111774874,
+   "kidney-left": 199.39000150447868,
+   "kidney-right": 202.76649131451677,
+   "liver": 144.2497833620557,
+   "lung-left": 4.242640687119285,
+   "lung-right": 2.598076211353316,
+   "pancreas": 204.38566485935357,
+   "spleen": 163.5
+  },
+  "T5": {
+   "bladder": 413.8858538292895,
+   "femur-left": 430.29479376787094,
+   "femur-right": 429.7213452455321,
+   "heart": 29.811910371527684,
+   "kidney-left": 177.35240271424485,
+   "kidney-right": 179.3488221316215,
+   "liver": 127.85666899268307,
+   "lung-left": 6.0,
+   "lung-right": 2.1213203435596424,
+   "pancreas": 187.1456651915828,
+   "spleen": 145.5077317533333
+  },
+  "T6": {
+   "bladder": 390.79246410339084,
+   "femur-left": 404.3120658527506,
+   "femur-right": 405.2499228870994,
+   "heart": 28.182441342083905,
+   "kidney-left": 155.16105402717176,
+   "kidney-right": 157.0636813525011,
+   "liver": 109.98675019004159,
+   "lung-left": 6.363961030678928,
+   "lung-right": 2.1213201749722486,
+   "pancreas": 170.32102408364818,
+   "spleen": 127.01377878009929
+  },
+  "T7": {
+   "bladder": 366.14751125741657,
+   "femur-left": 379.3725082290492,
+   "femur-right": 382.4247498101107,
+   "heart": 23.09138416405033,
+   "kidney-left": 131.8379687343521,
+   "kidney-right": 136.93579709699645,
+   "liver": 93.6989861204485,
+   "lung-left": 6.8738634904065625,
+   "lung-right": 2.1213202592659473,
+   "pancreas": 153.02203957268017,
+   "spleen": 108.1249277456406
+  },
+  "T8": {
+   "bladder": 343.4639719097186,
+   "femur-left": 353.8537833625635,
+   "femur-right": 358.6206730214908,
+   "heart": 18.58305960004317,
+   "kidney-left": 112.05913617371856,
+   "kidney-right": 113.62272289949141,
+   "liver": 73.54590403278758,
+   "lung-left": 6.708203932499369,
+   "lung-right": 2.1213203435596424,
+   "pancreas": 130.92596099131623,
+   "spleen": 86.92237916670251
+  },
+  "T9": {
+   "bladder": 319.5598535485958,
+   "femur-left": 333.7491573023069,
+   "femur-right": 336.7836927622104,
+   "heart": 19.528802830654485,
+   "kidney-left": 91.0254066528331,
+   "kidney-right": 93.42794398541025,
+   "liver": 54.68317840067456,
+   "lung-left": 7.267811819867572,
+   "lung-right": 2.1213203435596424,
+   "pancreas": 108.64323820543413,
+   "spleen": 65.85427568191815
+  },
+  "T10": {
+   "bladder": 298.01889770579385,
+   "femur-left": 314.1694299525519,
+   "femur-right": 316.57463574961275,
+   "heart": 24.60182920028509,
+   "kidney-left": 68.82041848172678,
+   "kidney-right": 68.82041848172678,
+   "liver": 34.93610475762888,
+   "lung-left": 6.0,
+   "lung-right": 2.1213203435596424,
+   "pancreas": 87.10338684574785,
+   "spleen": 45.645372164108814
+  },
+  "T11": {
+   "bladder": 271.00230626324935,
+   "femur-left": 289.1305933311105,
+   "femur-right": 290.3865959808994,
+   "heart": 37.61980861195336,
+   "kidney-left": 44.421278684882544,
+   "kidney-right": 45.348649373492925,
+   "liver": 21.529050141610984,
+   "lung-left": 4.859176837892834,
+   "lung-right": 2.1213203435596424,
+   "pancreas": 63.462590855512325,
+   "spleen": 33.80826663281427
+  },
+  "T12": {
+   "bladder": 238.83227522856902,
+   "femur-left": 255.35263945663672,
+   "femur-right": 257.5199021435042,
+   "heart": 52.34978509984544,
+   "kidney-left": 23.430749027719962,
+   "kidney-right": 24.41823089414956,
+   "liver": 17.10263137648707,
+   "lung-left": 4.5,
+   "lung-right": 3.0,
+   "pancreas": 48.99744891318323,
+   "spleen": 28.833567580477418
+  },
+  "L1": {
+   "bladder": 203.06033586104402,
+   "femur-left": 219.82038122066842,
+   "femur-right": 222.6904457950733,
+   "heart": 69.32513011589691,
+   "kidney-left": 15.0,
+   "kidney-right": 13.788039055980002,
+   "liver": 19.32614809008769,
+   "lung-left": 19.784316120194738,
+   "lung-right": 13.665650368716449,
+   "pancreas": 36.24913792078372,
+   "spleen": 31.731249136769975
+  },
+  "L2": {
+   "bladder": 169.24759968755833,
+   "femur-left": 188.03324174198562,
+   "femur-right": 189.35657304721013,
+   "kidney-left": 15.185935986229845,
+   "kidney-right": 13.205043940289976,
+   "liver": 32.58834147360065,
+   "pancreas": 28.182441342083905,
+   "spleen": 49.40837244813118,
+   "heart": 95.63602877577048,
+   "lung-left": 46.944161006165274,
+   "lung-right": 44.42807884143882
+  },
+  "L3": {
+   "bladder": 136.60691987966112,
+   "femur-left": 158.2872441159602,
+   "femur-right": 158.33350877183264,
+   "kidney-left": 20.12430122051878,
+   "kidney-right": 18.24787138063528,
+   "liver": 51.89616494069914,
+   "pancreas": 25.5220397744448,
+   "spleen": 71.15124735378853,
+   "heart": 122.98150999197358,
+   "lung-left": 81.32620813690494,
+   "lung-right": 78.55330984411029
+  },
+  "L4": {
+   "bladder": 105.2675163571365,
+   "femur-left": 130.99904579805153,
+   "femur-right": 129.64363777764453,
+   "kidney-left": 32.415255598280126,
+   "kidney-right": 31.96073918102044,
+   "liver": 73.13173045949344,
+   "pancreas": 43.73213921133976,
+   "spleen": 96.2925230742242,
+   "heart": 156.2947145134404,
+   "lung-left": 110.56206418913649,
+   "lung-right": 107.45664937824482
+  },
+  "L5": {
+   "bladder": 71.70251041630272,
+   "femur-left": 100.89103236654545,
+   "femur-right": 99.5891400192644,
+   "kidney-left": 50.86747487343951,
+   "kidney-right": 51.13218164717794,
+   "liver": 98.35581094975277,
+   "pancreas": 81.73279635495166,
+   "spleen": 117.77627095472161,
+   "heart": 189.20227271362256,
+   "lung-left": 141.3218648149562,
+   "lung-right": 136.7672089035857
+  },
+  "S1": {
+   "bladder": 55.33760023709015,
+   "femur-left": 85.61833915698202,
+   "femur-right": 85.64461127363033,
+   "kidney-left": 72.88518367953804,
+   "kidney-right": 73.77489490183356,
+   "liver": 120.11233093410486,
+   "pancreas": 109.42805855903686,
+   "spleen": 139.44353696030518,
+   "heart": 216.23424798121133,
+   "lung-left": 162.70592044493026,
+   "lung-right": 159.01738989912803
+  }
+ },
+ "model": {
+  "n_ranked": 178,
+  "mean_rank": 1.8202247191011236,
+  "ci95": [
+   1.6463385872066267,
+   2.024856513876877
+  ],
+  "top1": 0.5944444444444444,
+  "top3": 0.8944444444444445
+ },
+ "anatomy": {
+  "n_ranked": 180,
+  "mean_rank": 1.238888888888889,
+  "ci95": [
+   1.1823529411764706,
+   1.3125
+  ],
+  "top1": 0.8333333333333334,
+  "top3": 1.0
+ },
+ "anatomy_restricted": {
+  "n_ranked": 178,
+  "mean_rank": 1.2359550561797752,
+  "ci95": [
+   1.1764705882352942,
+   1.3093922651933703
+  ],
+  "top1": 0.8277777777777777,
+  "top3": 0.9777777777777777
+ },
+ "paired_vs_anatomy": {
+  "n_pairs": 178,
+  "mean_diff": 0.5786516853932584,
+  "ci95": [
+   0.3863606301106301,
+   0.7889969967499074
+  ]
+ },
+ "paired_vs_anatomy_restricted": {
+  "n_pairs": 178,
+  "mean_diff": 0.5842696629213483,
+  "ci95": [
+   0.401160458898147,
+   0.7950310559006211
+  ]
+ },
+ "per_lesion": {
+  "10250:T2": {
+   "case": "10250",
+   "level": "T2",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:L1": {
+   "case": "10355",
+   "level": "L1",
+   "model": 2,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "10355:L2": {
+   "case": "10355",
+   "level": "L2",
+   "model": 4,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:L3": {
+   "case": "10355",
+   "level": "L3",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:L4": {
+   "case": "10355",
+   "level": "L4",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:L5": {
+   "case": "10355",
+   "level": "L5",
+   "model": 4,
+   "anatomy": 3,
+   "anatomy_restricted": 3
+  },
+  "10355:T1": {
+   "case": "10355",
+   "level": "T1",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:T10": {
+   "case": "10355",
+   "level": "T10",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:T11": {
+   "case": "10355",
+   "level": "T11",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:T12": {
+   "case": "10355",
+   "level": "T12",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:T2": {
+   "case": "10355",
+   "level": "T2",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:T3": {
+   "case": "10355",
+   "level": "T3",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:T4": {
+   "case": "10355",
+   "level": "T4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:T5": {
+   "case": "10355",
+   "level": "T5",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:T6": {
+   "case": "10355",
+   "level": "T6",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:T7": {
+   "case": "10355",
+   "level": "T7",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:T8": {
+   "case": "10355",
+   "level": "T8",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10355:T9": {
+   "case": "10355",
+   "level": "T9",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10456:L1": {
+   "case": "10456",
+   "level": "L1",
+   "model": 2,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "10456:T11": {
+   "case": "10456",
+   "level": "T11",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10458:L1": {
+   "case": "10458",
+   "level": "L1",
+   "model": 1,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "10543:L2": {
+   "case": "10543",
+   "level": "L2",
+   "model": 7,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10543:L3": {
+   "case": "10543",
+   "level": "L3",
+   "model": 7,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10543:T3": {
+   "case": "10543",
+   "level": "T3",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10543:T4": {
+   "case": "10543",
+   "level": "T4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10543:T5": {
+   "case": "10543",
+   "level": "T5",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10543:T7": {
+   "case": "10543",
+   "level": "T7",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "10543:T8": {
+   "case": "10543",
+   "level": "T8",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "11084:T11": {
+   "case": "11084",
+   "level": "T11",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "11084:T2": {
+   "case": "11084",
+   "level": "T2",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "11084:T8": {
+   "case": "11084",
+   "level": "T8",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "11084:T9": {
+   "case": "11084",
+   "level": "T9",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "11471:T8": {
+   "case": "11471",
+   "level": "T8",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "12196:L3": {
+   "case": "12196",
+   "level": "L3",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "12855:L3": {
+   "case": "12855",
+   "level": "L3",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "12855:L4": {
+   "case": "12855",
+   "level": "L4",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "12855:T12": {
+   "case": "12855",
+   "level": "T12",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:L1": {
+   "case": "13055",
+   "level": "L1",
+   "model": 2,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "13055:L2": {
+   "case": "13055",
+   "level": "L2",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:L3": {
+   "case": "13055",
+   "level": "L3",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:L4": {
+   "case": "13055",
+   "level": "L4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:L5": {
+   "case": "13055",
+   "level": "L5",
+   "model": 3,
+   "anatomy": 3,
+   "anatomy_restricted": 3
+  },
+  "13055:T1": {
+   "case": "13055",
+   "level": "T1",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:T10": {
+   "case": "13055",
+   "level": "T10",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:T11": {
+   "case": "13055",
+   "level": "T11",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:T12": {
+   "case": "13055",
+   "level": "T12",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:T2": {
+   "case": "13055",
+   "level": "T2",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:T3": {
+   "case": "13055",
+   "level": "T3",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:T4": {
+   "case": "13055",
+   "level": "T4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:T5": {
+   "case": "13055",
+   "level": "T5",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:T6": {
+   "case": "13055",
+   "level": "T6",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:T7": {
+   "case": "13055",
+   "level": "T7",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:T8": {
+   "case": "13055",
+   "level": "T8",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13055:T9": {
+   "case": "13055",
+   "level": "T9",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13089:L3": {
+   "case": "13089",
+   "level": "L3",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13089:T1": {
+   "case": "13089",
+   "level": "T1",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13089:T10": {
+   "case": "13089",
+   "level": "T10",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13089:T11": {
+   "case": "13089",
+   "level": "T11",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13089:T2": {
+   "case": "13089",
+   "level": "T2",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13089:T3": {
+   "case": "13089",
+   "level": "T3",
+   "model": 4,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13089:T4": {
+   "case": "13089",
+   "level": "T4",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13089:T5": {
+   "case": "13089",
+   "level": "T5",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13089:T8": {
+   "case": "13089",
+   "level": "T8",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13089:T9": {
+   "case": "13089",
+   "level": "T9",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13627:L5": {
+   "case": "13627",
+   "level": "L5",
+   "model": 1,
+   "anatomy": 3,
+   "anatomy_restricted": 1
+  },
+  "13627:T4": {
+   "case": "13627",
+   "level": "T4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13627:T5": {
+   "case": "13627",
+   "level": "T5",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13627:T7": {
+   "case": "13627",
+   "level": "T7",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13641:L3": {
+   "case": "13641",
+   "level": "L3",
+   "model": 8,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13643:L3": {
+   "case": "13643",
+   "level": "L3",
+   "model": 4,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13643:L4": {
+   "case": "13643",
+   "level": "L4",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13643:L5": {
+   "case": "13643",
+   "level": "L5",
+   "model": 4,
+   "anatomy": 3,
+   "anatomy_restricted": 3
+  },
+  "13653:L1": {
+   "case": "13653",
+   "level": "L1",
+   "model": 3,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "13653:L5": {
+   "case": "13653",
+   "level": "L5",
+   "model": 1,
+   "anatomy": 3,
+   "anatomy_restricted": 3
+  },
+  "13653:T12": {
+   "case": "13653",
+   "level": "T12",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13662:L2": {
+   "case": "13662",
+   "level": "L2",
+   "model": 5,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13662:L4": {
+   "case": "13662",
+   "level": "L4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13662:L5": {
+   "case": "13662",
+   "level": "L5",
+   "model": 3,
+   "anatomy": 3,
+   "anatomy_restricted": 3
+  },
+  "13662:T1": {
+   "case": "13662",
+   "level": "T1",
+   "model": 5,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13662:T10": {
+   "case": "13662",
+   "level": "T10",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13662:T11": {
+   "case": "13662",
+   "level": "T11",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13662:T12": {
+   "case": "13662",
+   "level": "T12",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13662:T7": {
+   "case": "13662",
+   "level": "T7",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13683:T4": {
+   "case": "13683",
+   "level": "T4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13697:L1": {
+   "case": "13697",
+   "level": "L1",
+   "model": 1,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "13800:L1": {
+   "case": "13800",
+   "level": "L1",
+   "model": 2,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "13800:L2": {
+   "case": "13800",
+   "level": "L2",
+   "model": 5,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13800:L3": {
+   "case": "13800",
+   "level": "L3",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13800:L4": {
+   "case": "13800",
+   "level": "L4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13800:L5": {
+   "case": "13800",
+   "level": "L5",
+   "model": 2,
+   "anatomy": 3,
+   "anatomy_restricted": 3
+  },
+  "13800:T10": {
+   "case": "13800",
+   "level": "T10",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13800:T11": {
+   "case": "13800",
+   "level": "T11",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13800:T12": {
+   "case": "13800",
+   "level": "T12",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13800:T3": {
+   "case": "13800",
+   "level": "T3",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13800:T4": {
+   "case": "13800",
+   "level": "T4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13800:T5": {
+   "case": "13800",
+   "level": "T5",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13800:T6": {
+   "case": "13800",
+   "level": "T6",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13800:T7": {
+   "case": "13800",
+   "level": "T7",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13800:T8": {
+   "case": "13800",
+   "level": "T8",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13800:T9": {
+   "case": "13800",
+   "level": "T9",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13819:L1": {
+   "case": "13819",
+   "level": "L1",
+   "model": 3,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "13819:L2": {
+   "case": "13819",
+   "level": "L2",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13819:L3": {
+   "case": "13819",
+   "level": "L3",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13819:L4": {
+   "case": "13819",
+   "level": "L4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13819:L5": {
+   "case": "13819",
+   "level": "L5",
+   "model": 1,
+   "anatomy": 3,
+   "anatomy_restricted": 2
+  },
+  "13819:T10": {
+   "case": "13819",
+   "level": "T10",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13843:L1": {
+   "case": "13843",
+   "level": "L1",
+   "model": 1,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "13843:L3": {
+   "case": "13843",
+   "level": "L3",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13843:T7": {
+   "case": "13843",
+   "level": "T7",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13989:L2": {
+   "case": "13989",
+   "level": "L2",
+   "model": 5,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "13989:L3": {
+   "case": "13989",
+   "level": "L3",
+   "model": null,
+   "anatomy": 1,
+   "anatomy_restricted": null
+  },
+  "13989:T12": {
+   "case": "13989",
+   "level": "T12",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14078:L1": {
+   "case": "14078",
+   "level": "L1",
+   "model": 1,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "14138:L4": {
+   "case": "14138",
+   "level": "L4",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14138:T11": {
+   "case": "14138",
+   "level": "T11",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14151:T8": {
+   "case": "14151",
+   "level": "T8",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14313:L4": {
+   "case": "14313",
+   "level": "L4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 3
+  },
+  "14427:L3": {
+   "case": "14427",
+   "level": "L3",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14427:T11": {
+   "case": "14427",
+   "level": "T11",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14434:L5": {
+   "case": "14434",
+   "level": "L5",
+   "model": 1,
+   "anatomy": 3,
+   "anatomy_restricted": 1
+  },
+  "14434:T1": {
+   "case": "14434",
+   "level": "T1",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14434:T2": {
+   "case": "14434",
+   "level": "T2",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14439:L1": {
+   "case": "14439",
+   "level": "L1",
+   "model": 3,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "14445:L3": {
+   "case": "14445",
+   "level": "L3",
+   "model": null,
+   "anatomy": 1,
+   "anatomy_restricted": null
+  },
+  "14445:T11": {
+   "case": "14445",
+   "level": "T11",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14487:T10": {
+   "case": "14487",
+   "level": "T10",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14638:T2": {
+   "case": "14638",
+   "level": "T2",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14638:T3": {
+   "case": "14638",
+   "level": "T3",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14643:L1": {
+   "case": "14643",
+   "level": "L1",
+   "model": 1,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "14643:L2": {
+   "case": "14643",
+   "level": "L2",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14643:L3": {
+   "case": "14643",
+   "level": "L3",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14643:L4": {
+   "case": "14643",
+   "level": "L4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14643:L5": {
+   "case": "14643",
+   "level": "L5",
+   "model": 8,
+   "anatomy": 3,
+   "anatomy_restricted": 4
+  },
+  "14643:T11": {
+   "case": "14643",
+   "level": "T11",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14643:T2": {
+   "case": "14643",
+   "level": "T2",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14643:T6": {
+   "case": "14643",
+   "level": "T6",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14643:T7": {
+   "case": "14643",
+   "level": "T7",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14650:T10": {
+   "case": "14650",
+   "level": "T10",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14655:L1": {
+   "case": "14655",
+   "level": "L1",
+   "model": 4,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "14659:T2": {
+   "case": "14659",
+   "level": "T2",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14659:T9": {
+   "case": "14659",
+   "level": "T9",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14797:T12": {
+   "case": "14797",
+   "level": "T12",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14826:L1": {
+   "case": "14826",
+   "level": "L1",
+   "model": 4,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "14826:T8": {
+   "case": "14826",
+   "level": "T8",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "14874:L1": {
+   "case": "14874",
+   "level": "L1",
+   "model": 1,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "14912:L1": {
+   "case": "14912",
+   "level": "L1",
+   "model": 2,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "15001:L3": {
+   "case": "15001",
+   "level": "L3",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15001:L4": {
+   "case": "15001",
+   "level": "L4",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15001:L5": {
+   "case": "15001",
+   "level": "L5",
+   "model": 1,
+   "anatomy": 3,
+   "anatomy_restricted": 3
+  },
+  "15001:T10": {
+   "case": "15001",
+   "level": "T10",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15001:T12": {
+   "case": "15001",
+   "level": "T12",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15001:T4": {
+   "case": "15001",
+   "level": "T4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15001:T6": {
+   "case": "15001",
+   "level": "T6",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:L1": {
+   "case": "15027",
+   "level": "L1",
+   "model": 3,
+   "anatomy": 2,
+   "anatomy_restricted": 2
+  },
+  "15027:L2": {
+   "case": "15027",
+   "level": "L2",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:L3": {
+   "case": "15027",
+   "level": "L3",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:L4": {
+   "case": "15027",
+   "level": "L4",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:L5": {
+   "case": "15027",
+   "level": "L5",
+   "model": 7,
+   "anatomy": 3,
+   "anatomy_restricted": 4
+  },
+  "15027:T1": {
+   "case": "15027",
+   "level": "T1",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:T10": {
+   "case": "15027",
+   "level": "T10",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:T11": {
+   "case": "15027",
+   "level": "T11",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:T12": {
+   "case": "15027",
+   "level": "T12",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:T2": {
+   "case": "15027",
+   "level": "T2",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:T3": {
+   "case": "15027",
+   "level": "T3",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:T4": {
+   "case": "15027",
+   "level": "T4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:T5": {
+   "case": "15027",
+   "level": "T5",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:T6": {
+   "case": "15027",
+   "level": "T6",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:T7": {
+   "case": "15027",
+   "level": "T7",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:T8": {
+   "case": "15027",
+   "level": "T8",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15027:T9": {
+   "case": "15027",
+   "level": "T9",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15040:L3": {
+   "case": "15040",
+   "level": "L3",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15041:L2": {
+   "case": "15041",
+   "level": "L2",
+   "model": 3,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15067:T5": {
+   "case": "15067",
+   "level": "T5",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15094:L3": {
+   "case": "15094",
+   "level": "L3",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15094:L4": {
+   "case": "15094",
+   "level": "L4",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15094:L5": {
+   "case": "15094",
+   "level": "L5",
+   "model": 4,
+   "anatomy": 3,
+   "anatomy_restricted": 3
+  },
+  "15094:T1": {
+   "case": "15094",
+   "level": "T1",
+   "model": 1,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15094:T4": {
+   "case": "15094",
+   "level": "T4",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15094:T5": {
+   "case": "15094",
+   "level": "T5",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  },
+  "15094:T6": {
+   "case": "15094",
+   "level": "T6",
+   "model": 2,
+   "anatomy": 1,
+   "anatomy_restricted": 1
+  }
+ }
+}
