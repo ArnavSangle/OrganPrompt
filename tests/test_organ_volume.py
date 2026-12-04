@@ -18,7 +18,8 @@ def test_build_organ_volume_shape_and_downsample(monkeypatch):
     ct = np.random.uniform(-500, 500, size=(4, 512, 512)).astype(np.float32)
     tf = torch.zeros(11, 512)
     vol = ov.build_organ_volume(ct, model=object(), text_features=tf,
-                                device="cpu", organs=[6, 7])
+                                device="cpu", organs=[6, 7],
+                                slice_axes=("R", "A"))
     assert vol.shape == (2, 4, 512, 512)          # 2 organs, D=4, native H,W
     assert np.allclose(vol[0], 6 / 10.0)          # organ 6 constant map
     assert np.allclose(vol[1], 7 / 10.0)
@@ -90,6 +91,47 @@ def test_iter_organ_similarity_threads_neg_text_features_to_generate(monkeypatch
     tf = torch.zeros(11, 512)
     neg_tf = torch.ones(10, 512)
     list(ov.iter_organ_similarity(ct, object(), tf, "cpu", organs=[0],
-                                  neg_text_features=neg_tf))
+                                  neg_text_features=neg_tf, slice_axes=("R", "A")))
     assert len(received) == 2   # one per slice (D=2)
     assert all(r is neg_tf for r in received)
+
+
+class _EchoExplainer:
+    """Returns its own input's first channel as the map, so the output volume shows
+    exactly what image the model was given and where it lands afterwards."""
+    seen = []
+
+    def __init__(self, model, device="cpu"): pass
+
+    def generate(self, image, text_features, target_class, image_size=224,
+                 neg_text_features=None):
+        x = image[0, 0].cpu().numpy()
+        _EchoExplainer.seen.append(x)
+        return x.astype(np.float32)
+
+    def remove_hooks(self): pass
+
+
+def test_dicom_slices_reach_the_model_in_the_training_frame(monkeypatch):
+    """A blob at the patient's anterior-right of a DICOM slice (top-left in the
+    radiological view) must sit at high row / high column in what the model sees
+    (training frame: rows toward Right, columns toward Anterior), and the returned
+    map must put it back at top-left on the native grid."""
+    monkeypatch.setattr(ov, "BioMedCLIPPatchSimilarity", _EchoExplainer)
+    _EchoExplainer.seen = []
+    ct = np.full((1, 224, 256), -1000.0, np.float32)
+    ct[0, :40, :40] = 100.0                         # anterior (top), patient right (left)
+    vol = ov.build_organ_volume(ct, model=object(), text_features=torch.zeros(11, 512),
+                                device="cpu", organs=[6], slice_axes=("P", "L"))
+    seen = _EchoExplainer.seen[0]
+    r, c = np.unravel_index(np.argmax(seen), seen.shape)
+    assert r > 180 and c > 180, (r, c)
+    assert vol.shape == (1, 1, 224, 256)
+    out = vol[0, 0]
+    assert out[:40, :40].mean() > out[-40:, -40:].mean() + 0.5
+
+
+def test_inference_refuses_a_call_without_a_frame():
+    import pytest
+    with pytest.raises(TypeError):
+        list(ov.iter_organ_similarity(np.zeros((1, 8, 8)), object(), None, "cpu"))

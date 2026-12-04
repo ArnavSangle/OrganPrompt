@@ -14,7 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from src.data.ct_org import load_ctorg_case
+from src.data.ct_org import ctorg_slice_axes, load_ctorg_case
 from src.tumor.organ_volume import load_organcam, build_organ_volume
 from src.labels.templates import CLASS_NAMES
 
@@ -43,7 +43,8 @@ def main():
 
     organs = CTORG_LABEL_TO_ORGANCAM[a.ctorg_label]
     model, tf = load_organcam(a.checkpoint, a.device)
-    vol = build_organ_volume(ct[z:z + 1], model, tf, a.device, organs)  # (n_organs,1,H,W)
+    vol = build_organ_volume(ct[z:z + 1], model, tf, a.device, organs,
+                             slice_axes=ctorg_slice_axes(a.vol))  # (n_organs,1,H,W)
     pred = np.zeros(ct.shape[1:], dtype=bool)
     for oi, oc in enumerate(organs):
         pred |= vol[oi, 0] >= 0.0

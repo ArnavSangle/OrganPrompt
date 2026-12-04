@@ -187,7 +187,7 @@ def test_patient_stats_reduces_each_organ_without_stacking(monkeypatch):
     generated, which is what keeps peak memory at one organ instead of eleven on
     an uncropped scan.
     """
-    def fake_iter(ct, model, tf, device, organs=None):
+    def fake_iter(ct, model, tf, device, organs=None, slice_axes=None):
         organs = list(range(len(CLASS_NAMES))) if organs is None else organs
         prev = None
         for oc in organs:
@@ -200,7 +200,8 @@ def test_patient_stats_reduces_each_organ_without_stacking(monkeypatch):
             del v               # drop the generator's own reference
 
     monkeypatch.setattr(fos, "iter_organ_similarity", fake_iter)
-    stats = fos.patient_stats(np.zeros((2, 4, 4), np.float32), object(), None, "cpu")
+    stats = fos.patient_stats(np.zeros((2, 4, 4), np.float32), object(), None, "cpu",
+                              slice_axes=("R", "A"))
     assert set(stats) == set(CLASS_NAMES.values())
     assert stats["bladder"][0] == pytest.approx(0.1)
     assert stats[CLASS_NAMES[10]][0] == pytest.approx(1.1)
@@ -223,12 +224,12 @@ def _stub_pipeline(monkeypatch, labels, loader=None, shapes=None):
     monkeypatch.setattr(fos, "load_organcam", lambda ckpt, device: (object(), None))
 
     def default_loader(root, case, lbl):
-        return SimpleNamespace(case=case, ct=np.full((6, 4, 4), 0.25, np.float32),
+        return SimpleNamespace(case=case, axes=("P", "L"), ct=np.full((6, 4, 4), 0.25, np.float32),
                                spacing=(1.0, 1.0, 1.0))
 
     monkeypatch.setattr(fos, "load_patient", loader or default_loader)
 
-    def fake_iter(ct, model, tf, device, organs=None):
+    def fake_iter(ct, model, tf, device, organs=None, slice_axes=None):
         if shapes is not None:
             shapes.append(ct.shape)
         organs = list(range(len(CLASS_NAMES))) if organs is None else organs
@@ -275,7 +276,7 @@ def test_run_skips_a_patient_that_fails_to_load(tmp_path, monkeypatch, capsys):
     def loader(root_, case, lbl):
         if case == "b":
             raise RuntimeError("CT or SEG series missing")
-        return SimpleNamespace(case=case, ct=np.zeros((4, 4, 4), np.float32),
+        return SimpleNamespace(case=case, axes=("P", "L"), ct=np.zeros((4, 4, 4), np.float32),
                                spacing=(1.0, 1.0, 1.0))
 
     _stub_pipeline(monkeypatch, labels, loader=loader)
@@ -304,12 +305,12 @@ def test_run_does_not_half_count_a_patient_that_fails_mid_stream(tmp_path, monke
 
     def loader(root_, case, lbl):
         state["case"] = case
-        return SimpleNamespace(case=case, ct=np.zeros((4, 4, 4), np.float32),
+        return SimpleNamespace(case=case, axes=("P", "L"), ct=np.zeros((4, 4, 4), np.float32),
                                spacing=(1.0, 1.0, 1.0))
 
     monkeypatch.setattr(fos, "load_patient", loader)
 
-    def fake_iter(ct, model, tf, device, organs=None):
+    def fake_iter(ct, model, tf, device, organs=None, slice_axes=None):
         organs = list(range(len(CLASS_NAMES))) if organs is None else organs
         for oc in organs:
             if state["case"] == "b" and oc == 6:

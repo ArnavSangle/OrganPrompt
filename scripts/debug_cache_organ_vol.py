@@ -33,7 +33,7 @@ def main():
     tumor = p.tumor_mask[z0:z1]
     organs = list(range(len(CLASS_NAMES)))
     model, tf = load_organcam(a.checkpoint, a.device)
-    organ_vol = build_organ_volume(ct, model, tf, a.device, organs)
+    organ_vol = build_organ_volume(ct, model, tf, a.device, organs, slice_axes=p.axes)
 
     out = a.out or f"results/bone_index/{a.case}_cached.npz"
     Path(out).parent.mkdir(parents=True, exist_ok=True)

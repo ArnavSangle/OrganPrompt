@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from src.data.ct_org import load_ctorg_case
+from src.data.ct_org import ctorg_slice_axes, load_ctorg_case
 from src.tumor.organ_volume import load_organcam, build_organ_volume
 from src.tumor.index import select_peak_component
 from src.labels.templates import CLASS_NAMES
@@ -51,7 +51,8 @@ def eval_case(vol_path, label_path, model, tf, device, stride, percentiles):
     ct, lab = ct[::stride], lab[::stride]
     print(f"[eval_organ_transfer] evaluating {ct.shape[0]} slices (stride={stride})", flush=True)
     organs = sorted({o for lst in CTORG_TO_ORGANCAM.values() for o in lst})
-    vol = build_organ_volume(ct, model, tf, device, organs)
+    vol = build_organ_volume(ct, model, tf, device, organs,
+                             slice_axes=ctorg_slice_axes(vol_path))
     out = {}
     for pct in percentiles:
         ob = {oc: select_peak_component(vol[oi], pct) for oi, oc in enumerate(organs)}

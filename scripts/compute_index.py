@@ -95,7 +95,8 @@ def run(root, case, checkpoint, device, alpha, beta, limit_slices, out_dir, perc
 
     if assign == "competitive":
         assigner = CompetitiveAssigner(ct.shape)
-        for oc, sim in iter_organ_similarity(ct, model, tf, device, organs):
+        for oc, sim in iter_organ_similarity(ct, model, tf, device, organs,
+                                             slice_axes=p.axes):
             peak_sim[CLASS_NAMES[oc]] = float(sim.max())
             assigner.update(oc, sim)
             del sim
@@ -106,7 +107,8 @@ def run(root, case, checkpoint, device, alpha, beta, limit_slices, out_dir, perc
         print(f"[compute_index] organs judged absent (peak claimed by a stronger "
               f"organ): {sorted(stolen) or 'none'}", flush=True)
     else:
-        for oc, sim in iter_organ_similarity(ct, model, tf, device, organs):
+        for oc, sim in iter_organ_similarity(ct, model, tf, device, organs,
+                                             slice_axes=p.axes):
             peak_sim[CLASS_NAMES[oc]] = float(sim.max())
             _record(oc, select_peak_component(sim, percentile))
             del sim

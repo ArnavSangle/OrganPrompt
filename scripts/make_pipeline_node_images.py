@@ -152,7 +152,8 @@ def node_11(model, tf, device: str):
     z = int(np.argmax(p.tumor_mask.sum(axis=(1, 2))))  # peak tumor slice
 
     organ_class = {v: k for k, v in CLASS_NAMES.items()}[top_organ]
-    vol = build_organ_volume(p.ct[z:z + 1], model, tf, device, organs=[organ_class])
+    vol = build_organ_volume(p.ct[z:z + 1], model, tf, device, organs=[organ_class],
+                             slice_axes=p.axes)
     sim = vol[0, 0]
     thresh = np.percentile(sim, 98)
     masked = np.ma.masked_where(sim < thresh, sim)

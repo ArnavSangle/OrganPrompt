@@ -101,7 +101,8 @@ def render_case(info, model, tf, device, calib, stride=2, floor=0.6):
     print(f"[qualitative] {info['case']}:{info['level']} assigning organs ...", flush=True)
     peaks, stats = calib(info["case"])
     assigner = CompetitiveAssigner(ct.shape, calibration="scale", peaks=peaks, stats=stats)
-    for oc, sim in iter_organ_similarity(ct, model, tf, device, list(range(len(CLASS_NAMES)))):
+    for oc, sim in iter_organ_similarity(ct, model, tf, device, list(range(len(CLASS_NAMES))),
+                                         slice_axes=p.axes):
         assigner.update(oc, sim)
         del sim
     tumor = np.zeros(ct.shape, dtype=bool)

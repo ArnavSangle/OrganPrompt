@@ -27,6 +27,16 @@ FIGURES_DIR     = Path("figures/totalseg")
 THRESHOLDS_JSON = Path("diagnostics/tuned_thresholds.json")
 
 from scripts._figstyle import apply_paper_style
+from src.data.orientation import TRAINING_AXES, to_axes
+
+# Slices are stored in the training frame (rows toward patient Right, columns
+# toward Anterior), which looks rotated and mirrored to a reader. Figures show the
+# standard radiological view instead: anterior up, patient's right on image left.
+DISPLAY_AXES = ("P", "L")
+
+
+def _disp(a):
+    return to_axes(a, TRAINING_AXES, DISPLAY_AXES)
 
 apply_paper_style(font_size=16)
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False})
@@ -195,8 +205,8 @@ def plot_summary(by_class: dict, test_ds, threshold: float = 0.0):
         thr    = tuned.get(class_name, 0.0)
         entry  = _pick_median_iou_entry(entries, thr) or entries[0]
         image  = test_ds[entry["idx"]][0]
-        img_np = to_display(image)
-        mask   = threshold_mask(np.load(entry["mask_path"]), threshold)
+        img_np = _disp(to_display(image))
+        mask   = _disp(threshold_mask(np.load(entry["mask_path"]), threshold))
 
         axes[0, class_idx].imshow(img_np, cmap="gray")
         axes[1, class_idx].imshow(mask, cmap="jet", vmin=0, vmax=1)

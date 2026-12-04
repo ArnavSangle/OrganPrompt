@@ -7,12 +7,10 @@ def load_ctorg_case(vol_path, label_path):
     """CT-ORG labels: 0 bg, 1 liver, 2 bladder, 3 lungs, 4 kidneys, 5 bone.
 
     NIfTI arrays are (X,Y,Z). We move Z to the front for a per-slice (D,H,W)
-    volume, but must NOT swap X/Y while doing so: OrganCAM's few-shot prompts
-    encode absolute in-slice position ("top half", "right side"), which was
-    trained against TotalSegmentator's convention of slicing ct_vol[:, :, z]
-    and using the (X,Y) plane untouched. Swapping X/Y here would silently
-    rotate every slice relative to that convention and desync organ position
-    from the text prompts.
+    volume and keep each file's own in-plane (X,Y) axes. CT-ORG files are stored
+    in RAS, LAS or LPS, so that frame differs between cases and from the
+    training frame; callers must pass ctorg_slice_axes(vol_path) to the
+    inference functions, which convert every slice (src/data/orientation.py).
     """
     v = nib.load(vol_path)
     ct = np.asarray(v.dataobj).astype(np.float32)
@@ -25,3 +23,14 @@ def load_ctorg_case(vol_path, label_path):
     ct = np.transpose(ct, (2, 0, 1))
     lab = np.transpose(lab, (2, 0, 1))
     return ct, lab, spacing
+
+
+def ctorg_slice_axes(vol_path):
+    """(row, column) patient directions of load_ctorg_case's slices.
+
+    CT-ORG volumes are stored in RAS, LAS or LPS. load_ctorg_case keeps each file's
+    own in-plane axes, so the frame differs between cases and must be converted to
+    the training frame at inference (src.data.orientation).
+    """
+    from src.data.orientation import axes_from_affine
+    return axes_from_affine(nib.load(vol_path).affine)

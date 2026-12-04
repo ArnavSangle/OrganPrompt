@@ -15,7 +15,7 @@ def test_compute_index_writes_json(tmp_path, monkeypatch, assign):
     # stub the model + organ volume so no GPU/network is needed
     monkeypatch.setattr(ci, "load_organcam", lambda ckpt, device: (object(), None))
 
-    def fake_iter(ct, model, tf, device, organs=None):
+    def fake_iter(ct, model, tf, device, organs=None, slice_axes=None):
         organs = organs or list(range(11))
         rng = np.random.RandomState(0)
         for oc in organs:
@@ -52,7 +52,7 @@ def test_competitive_reports_absent_organs_independent_does_not(tmp_path, monkey
     """
     monkeypatch.setattr(ci, "load_organcam", lambda ckpt, device: (object(), None))
 
-    def fake_iter(ct, model, tf, device, organs=None):
+    def fake_iter(ct, model, tf, device, organs=None, slice_axes=None):
         organs = organs or list(range(11))
         rng = np.random.RandomState(0)
         for oc in organs:

@@ -30,7 +30,7 @@ def main():
     z = int(np.argmax(p.tumor_mask.sum(axis=(1, 2))))     # peak tumor slice
     print(f"[visualize_index] peak tumor slice = {z}", flush=True)
     model, tf = load_organcam(a.checkpoint, a.device)
-    vol = build_organ_volume(p.ct[z:z+1], model, tf, a.device)  # (11,1,H,W)
+    vol = build_organ_volume(p.ct[z:z+1], model, tf, a.device, slice_axes=p.axes)  # (11,1,H,W)
     top = int(np.argmax([vol[o, 0][p.tumor_mask[z]].mean() if p.tumor_mask[z].any()
                          else vol[o, 0].mean() for o in range(11)]))
     print(f"[visualize_index] top-scoring organ: {CLASS_NAMES[top]}", flush=True)

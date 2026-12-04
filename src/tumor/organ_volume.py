@@ -12,6 +12,7 @@ import torch
 import torch.nn.functional as F
 from open_clip import get_tokenizer
 
+from src.data.orientation import TRAINING_AXES, to_axes
 from src.data.totalsegmentator import HU_WINDOW
 from src.explainability.patch_similarity import BioMedCLIPPatchSimilarity
 from src.labels.templates import CLASS_NAMES, FEW_SHOT_TEMPLATES, NEGATIVE_PROMPTS
@@ -68,24 +69,31 @@ def load_organcam(checkpoint, device, with_negatives=False):
 
 
 def _organ_similarity(ct, explainer, text_features, organ_class, device, label="",
-                      neg_text_features=None):
-    """Similarity volume [D,H,W] for ONE organ across every axial slice."""
+                      neg_text_features=None, *, slice_axes):
+    """Similarity volume [D,H,W] for ONE organ across every axial slice.
+
+    Each slice is moved from its native in-plane frame ``slice_axes`` into the
+    frame the model trained in (src.data.orientation.TRAINING_AXES) before it is
+    encoded, and the map is moved back, so the returned volume is on the native
+    grid and every downstream geometric step is unchanged.
+    """
     D, H, W = ct.shape
     out = np.zeros((D, H, W), dtype=np.float32)
     for zi in range(D):
-        img = preprocess_slice(ct[zi], organ_class).unsqueeze(0).to(device)
+        x = to_axes(ct[zi], slice_axes, TRAINING_AXES)
+        img = preprocess_slice(x, organ_class).unsqueeze(0).to(device)
         m = explainer.generate(img, text_features, target_class=organ_class,
                                image_size=224, neg_text_features=neg_text_features)
-        t = torch.from_numpy(m).unsqueeze(0).unsqueeze(0)
-        t = F.interpolate(t, size=(H, W), mode="bilinear", align_corners=False)
-        out[zi] = t.squeeze().numpy()
+        t = torch.from_numpy(np.ascontiguousarray(m)).unsqueeze(0).unsqueeze(0)
+        t = F.interpolate(t, size=x.shape, mode="bilinear", align_corners=False)
+        out[zi] = to_axes(t.squeeze().numpy(), TRAINING_AXES, slice_axes)
         if (zi + 1) % 50 == 0 or zi + 1 == D:
             print(f"[organ_volume]   {label} slice {zi + 1}/{D}", flush=True)
     return out
 
 
 def iter_organ_similarity(ct, model, text_features, device, organs=None,
-                          neg_text_features=None):
+                          neg_text_features=None, *, slice_axes):
     """Yield (organ_class, [D,H,W] similarity) one organ at a time.
 
     Streaming matters on full uncropped volumes: the stacked [organs,D,H,W] float32
@@ -95,6 +103,10 @@ def iter_organ_similarity(ct, model, text_features, device, organs=None,
 
     neg_text_features, if given, is passed through to BioMedCLIPPatchSimilarity.generate
     for every slice: CAM = sim(patch, organ) - max(sim(patch, negatives)).
+
+    slice_axes is required: the (row, column) patient directions of ct's slices,
+    from src.data.orientation (e.g. SpineMetsPatient.axes). There is no default
+    because a wrong frame fails silently -- the model still returns maps.
     """
     if organs is None:
         organs = list(range(len(CLASS_NAMES)))
@@ -106,13 +118,14 @@ def iter_organ_similarity(ct, model, text_features, device, organs=None,
             label = f"({oi + 1}/{len(organs)}) {CLASS_NAMES[oc]}"
             print(f"[organ_volume] {label} ...", flush=True)
             yield oc, _organ_similarity(ct, explainer, text_features, oc, device, label,
-                                        neg_text_features=neg_text_features)
+                                        neg_text_features=neg_text_features,
+                                        slice_axes=slice_axes)
     finally:
         explainer.remove_hooks()
 
 
 def build_organ_volume(ct, model, text_features, device, organs=None,
-                       neg_text_features=None):
+                       neg_text_features=None, *, slice_axes):
     """Run OrganCAM per axial slice, stack into a [organs,D,H,W] similarity volume.
 
     Materializes every organ at once -- only safe on cropped volumes. Prefer
@@ -123,6 +136,7 @@ def build_organ_volume(ct, model, text_features, device, organs=None,
     out = np.zeros((len(organs), *ct.shape), dtype=np.float32)
     for oi, (_, sim) in enumerate(
             iter_organ_similarity(ct, model, text_features, device, organs,
-                                  neg_text_features=neg_text_features)):
+                                  neg_text_features=neg_text_features,
+                                  slice_axes=slice_axes)):
         out[oi] = sim
     return out

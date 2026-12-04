@@ -96,7 +96,7 @@ def fig4_organ_grid(model, tf, device):
     z = int(np.bincount(coords[:, 0]).argmax())
     print(f"[spine_figs] grid: case {GRID_CASE} level {GRID_LEVEL}, slice {z}", flush=True)
 
-    vol = build_organ_volume(p.ct[z:z + 1], model, tf, device)  # (11,1,H,W)
+    vol = build_organ_volume(p.ct[z:z + 1], model, tf, device, slice_axes=p.axes)  # (11,1,H,W)
     ct = _ct_window(p.ct[z])
 
     n = len(CLASS_NAMES)
@@ -159,7 +159,7 @@ def fig5_lesion_overlays(model, tf, device):
         print(f"[spine_figs] overlay: case {case}, peak tumor slice {z}", flush=True)
 
         # Top-scoring organ at this lesion, by mean similarity inside the tumor.
-        vol = build_organ_volume(p.ct[z:z + 1], model, tf, device)
+        vol = build_organ_volume(p.ct[z:z + 1], model, tf, device, slice_axes=p.axes)
         tm = p.tumor_mask[z]
         scores = [vol[o, 0][tm].mean() if tm.any() else vol[o, 0].mean()
                   for o in range(len(CLASS_NAMES))]

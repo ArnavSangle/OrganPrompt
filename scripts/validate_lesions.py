@@ -66,7 +66,7 @@ def default_floor(calibration):
 
 def score_patient(ct, lesion_coords, spacing, model, text_features, device,
                   floor=0.6, alpha=0.5, beta=0.5, neg_text_features=None,
-                  calibration="scale", peaks=None, stats=None):
+                  calibration="scale", peaks=None, stats=None, *, slice_axes):
     """{level: {organ: record}} for one patient, from a single inference pass.
 
     Organ masks are streamed one at a time and each is scored against EVERY
@@ -85,7 +85,8 @@ def score_patient(ct, lesion_coords, spacing, model, text_features, device,
     assigner = CompetitiveAssigner(ct.shape, calibration=calibration,
                                    peaks=peaks, stats=stats)
     for oc, sim in iter_organ_similarity(ct, model, text_features, device, organs,
-                                         neg_text_features=neg_text_features):
+                                         neg_text_features=neg_text_features,
+                                         slice_axes=slice_axes):
         assigner.update(oc, sim)
         del sim
     # Lesion voxels are vertebral bone by construction, so an organ predicted
@@ -163,7 +164,8 @@ def run_config(a):
             "alpha": a.alpha, "beta": a.beta,
             # SEG frames mapped via DICOM orientation/position (spine_mets.py);
             # results before the BSPC revision were mirrored anterior-posterior
-            "seg_geometry": "dicom-iop-ipp"}
+            "seg_geometry": "dicom-iop-ipp",
+            "input_frame": "converted to training frame (src/data/orientation.py)"}
 
 
 def main():
@@ -212,7 +214,8 @@ def main():
                                    a.floor, a.alpha, a.beta,
                                    neg_text_features=neg_tf,
                                    calibration=a.calibration,
-                                   peaks=peaks, stats=stats)
+                                   peaks=peaks, stats=stats,
+                                   slice_axes=p.axes)
             del p, ct
         except Exception as e:
             print(f"[validate_lesions] {case}: SKIP ({e})", flush=True)

@@ -142,14 +142,15 @@ class OrganStatsAccumulator:
         return out
 
 
-def patient_stats(ct, model, text_features, device, organs=None):
+def patient_stats(ct, model, text_features, device, organs=None, *, slice_axes):
     """{organ_name: (peak, sum, sumsq, count)} for one patient.
 
     Streams one organ at a time and reduces each volume to four scalars before
     the next is generated -- the caller never holds two volumes at once.
     """
     out = {}
-    for oc, sim in iter_organ_similarity(ct, model, text_features, device, organs):
+    for oc, sim in iter_organ_similarity(ct, model, text_features, device, organs,
+                                         slice_axes=slice_axes):
         out[CLASS_NAMES[oc]] = volume_stats(sim)
         del sim
     return out
@@ -182,7 +183,7 @@ def run(root, checkpoint, device, out, stride=2, max_cases=0,
             # Sparse subsampling only, never a range crop -- organs span many
             # consecutive slices, so a stride of 2 barely moves the peak.
             ct = p.ct[::stride] if stride > 1 else p.ct
-            stats = patient_stats(ct, model, tf, device)
+            stats = patient_stats(ct, model, tf, device, slice_axes=p.axes)
             del ct, p
         except Exception as e:
             print(f"[fit_organ_stats] {case}: SKIP ({e})", flush=True)

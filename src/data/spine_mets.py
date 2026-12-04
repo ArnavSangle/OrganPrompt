@@ -55,6 +55,13 @@ def load_ct_volume(ct_paths):
     return vol.astype(np.float32), (dz, ps[0], ps[1])
 
 
+def ct_slice_axes(ct_paths):
+    """(row, column) patient directions of the CT pixel arrays, from the header."""
+    from src.data.orientation import axes_from_dicom_iop
+    ds = pydicom.dcmread(ct_paths[0], stop_before_pixels=True)
+    return axes_from_dicom_iop(ds.ImageOrientationPatient)
+
+
 def _level_from_label(label):
     """'T1 vertebra' -> 'T1'; None if not a vertebra segment."""
     tok = str(label).split()[0].upper()
@@ -197,6 +204,10 @@ class SpineMetsPatient:
     # masks is over a gigabyte, while the coordinates are a few megabytes. Their
     # union is exactly tumor_mask.
     lesion_coords: dict = field(default_factory=dict)
+    # (row, column) patient directions of each axial slice, e.g. ("P", "L") for the
+    # usual DICOM orientation. The model trained in a different frame, so every
+    # inference call converts with this (src.data.orientation).
+    axes: tuple = None
 
 
 def load_patient(root, case, labels):
@@ -215,4 +226,5 @@ def load_patient(root, case, labels):
         tumor |= m
         ltype[m] = _TYPE_CODE[kind]
         lesions[level] = np.argwhere(m)
-    return SpineMetsPatient(case, ct, spacing, tumor, ltype, lesions)
+    return SpineMetsPatient(case, ct, spacing, tumor, ltype, lesions,
+                            axes=ct_slice_axes(ct_paths))

@@ -32,12 +32,30 @@ from scipy.ndimage import binary_erosion
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from scripts._figstyle import apply_paper_style
+from src.data.orientation import TRAINING_AXES, to_axes
 from src.labels.templates import CLASS_NAMES
 from src.data.totalsegmentator import (ORGAN_FILES, TotalSegmentatorDataset,
                                        load_totalsegmentator)
 
 PCTS = (10, 50, 90)
 BLUE, BRICK = "#3B6EA5", "#B4543A"
+# Radiological view for display (anterior up, patient right on image left); the
+# model itself still receives the training frame.
+DISPLAY_AXES = ("P", "L")
+# Two side-by-side blocks of organs, so 11 rows x 3 slices fit one printed page at
+# \textwidth (6.5 in) instead of one tall column that runs off it.
+ROWS_PER_BLOCK = 6
+
+
+def _disp(a):
+    return to_axes(a, TRAINING_AXES, DISPLAY_AXES)
+
+
+def panel_position(c, j, rows=ROWS_PER_BLOCK, n_pct=len(PCTS)):
+    """(row, column) of organ c's j-th slice: organs fill block 1 then block 2,
+    with an empty spacer column between the blocks."""
+    block, row = divmod(c, rows)
+    return row, block * (n_pct + 1) + j
 
 
 def extent_slices(coverage, pcts=PCTS):
@@ -82,7 +100,11 @@ def main():
 
     apply_paper_style(font_size=7)
     n = len(CLASS_NAMES)
-    fig, axes = plt.subplots(n, len(PCTS), figsize=(4.2, 1.45 * n))
+    n_cols = 2 * len(PCTS) + 1
+    fig, axes = plt.subplots(ROWS_PER_BLOCK, n_cols, figsize=(6.5, 1.12 * ROWS_PER_BLOCK),
+                             gridspec_kw={"width_ratios": [1, 1, 1, 0.12, 1, 1, 1]})
+    for ax in axes.ravel():
+        ax.axis("off")
     record = {}
     for c in range(n):
         vol = rng.choice(sorted(vols_by_class[c]))
@@ -98,19 +120,22 @@ def main():
             u = (pred | g).sum()
             iou = float((pred & g).sum() / u) if u else float("nan")
             record[CLASS_NAMES[c]]["iou"].append(iou)
-            ax = axes[c, j]
-            ax.imshow(img[0].numpy(), cmap="gray")
-            ax.imshow(np.ma.masked_where(~pred, pred), cmap=ListedColormap([BLUE]),
-                      alpha=0.55)
-            edge = g ^ binary_erosion(g)
+            ax = axes[panel_position(c, j)]
+            ax.axis("on")
+            ax.imshow(_disp(img[0].numpy()), cmap="gray")
+            ax.imshow(np.ma.masked_where(~_disp(pred), _disp(pred)),
+                      cmap=ListedColormap([BLUE]), alpha=0.55)
+            edge = _disp(g ^ binary_erosion(g))
             ax.imshow(np.ma.masked_where(~edge, edge), cmap=ListedColormap([BRICK]))
             ax.text(0.03, 0.05, f"IoU {iou:.2f}", color="white", fontsize=6,
                     transform=ax.transAxes)
             ax.set_xticks([])
             ax.set_yticks([])
-            if c == 0:
-                ax.set_title(f"{PCTS[j]}th pct of extent", fontsize=7)
-        axes[c, 0].set_ylabel(CLASS_NAMES[c], fontsize=7)
+            for s in ax.spines.values():
+                s.set_visible(False)
+            if c % ROWS_PER_BLOCK == 0:
+                ax.set_title(f"{PCTS[j]}th pct", fontsize=7, pad=2)
+        axes[panel_position(c, 0)].set_ylabel(CLASS_NAMES[c], fontsize=7)
     fig.tight_layout(pad=0.3, w_pad=0.2, h_pad=0.2)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(a.out, dpi=300)

@@ -57,7 +57,8 @@ def test_score_patient_scores_each_lesion_against_every_organ(monkeypatch):
     shape = (4, 8, 8)
     calls = []
 
-    def fake_iter(ct, model, tf, device, organs=None, neg_text_features=None):
+    def fake_iter(ct, model, tf, device, organs=None, neg_text_features=None,
+                  slice_axes=None):
         calls.append(ct.shape)
         organs = list(range(len(CLASS_NAMES))) if organs is None else organs
         rng = np.random.RandomState(0)
@@ -70,7 +71,7 @@ def test_score_patient_scores_each_lesion_against_every_organ(monkeypatch):
     coords = {"T2": np.argwhere(np.zeros(shape, bool) | _row(shape, 6)),
               "L4": np.argwhere(np.zeros(shape, bool) | _row(shape, 7))}
     per_lesion = vl.score_patient(np.zeros(shape, np.float32), coords,
-                                  (1.0, 1.0, 1.0), object(), None, "cpu")
+                                  (1.0, 1.0, 1.0), object(), None, "cpu", slice_axes=("R", "A"))
     assert len(calls) == 1, "organ masks must be computed once for the patient"
     assert set(per_lesion) == {"T2", "L4"}
     for lvl in ("T2", "L4"):
@@ -93,7 +94,8 @@ def test_score_patient_threads_neg_text_features_through_to_iter_organ_similarit
     shape = (3, 6, 6)
     received = []
 
-    def fake_iter(ct, model, tf, device, organs=None, neg_text_features=None):
+    def fake_iter(ct, model, tf, device, organs=None, neg_text_features=None,
+                  slice_axes=None):
         received.append(neg_text_features)
         organs = list(range(len(CLASS_NAMES))) if organs is None else organs
         for oc in organs:
@@ -103,7 +105,7 @@ def test_score_patient_threads_neg_text_features_through_to_iter_organ_similarit
     coords = {"T2": np.argwhere(_row(shape, 3))}
     sentinel = object()
     vl.score_patient(np.zeros(shape, np.float32), coords, (1.0, 1.0, 1.0),
-                     object(), None, "cpu", neg_text_features=sentinel)
+                     object(), None, "cpu", neg_text_features=sentinel, slice_axes=("R", "A"))
     assert received == [sentinel]
 
 
@@ -113,7 +115,8 @@ def test_score_patient_excludes_tumor_voxels_from_organ_masks(monkeypatch):
     prediction at the lesion fake perfect overlap with itself."""
     shape = (3, 6, 6)
 
-    def fake_iter(ct, model, tf, device, organs=None, neg_text_features=None):
+    def fake_iter(ct, model, tf, device, organs=None, neg_text_features=None,
+                  slice_axes=None):
         organs = list(range(len(CLASS_NAMES))) if organs is None else organs
         for oc in organs:
             yield oc, np.full(ct.shape, 0.9, dtype=np.float32)
@@ -121,7 +124,7 @@ def test_score_patient_excludes_tumor_voxels_from_organ_masks(monkeypatch):
     monkeypatch.setattr(vl, "iter_organ_similarity", fake_iter)
     coords = {"T2": np.argwhere(_row(shape, 3))}
     per = vl.score_patient(np.zeros(shape, np.float32), coords, (1.0, 1.0, 1.0),
-                           object(), None, "cpu")
+                           object(), None, "cpu", slice_axes=("R", "A"))
     # every organ won everything, but the lesion's own voxels are carved out, so
     # no organ can report overlap with the lesion it is being scored against
     assert all(r["overlap"] == 0.0 for r in per["T2"].values())
@@ -137,7 +140,8 @@ def test_score_patient_defaults_to_scale_calibration(monkeypatch):
             captured["calibration"] = kw.get("calibration", "scale")
             super().__init__(*a, **kw)
 
-    def fake_iter(ct, model, tf, device, organs=None, neg_text_features=None):
+    def fake_iter(ct, model, tf, device, organs=None, neg_text_features=None,
+                  slice_axes=None):
         organs = list(range(len(CLASS_NAMES))) if organs is None else organs
         for oc in organs:
             yield oc, np.full(ct.shape, 0.1, dtype=np.float32)
@@ -146,7 +150,7 @@ def test_score_patient_defaults_to_scale_calibration(monkeypatch):
     monkeypatch.setattr(vl, "CompetitiveAssigner", SpyAssigner)
     coords = {"T2": np.argwhere(_row(shape, 3))}
     vl.score_patient(np.zeros(shape, np.float32), coords, (1.0, 1.0, 1.0),
-                     object(), None, "cpu")
+                     object(), None, "cpu", slice_axes=("R", "A"))
     assert captured["calibration"] == "scale"
 
 
@@ -159,7 +163,8 @@ def test_score_patient_passes_zscore_calibration_through(monkeypatch):
             captured["calibration"] = kw.get("calibration", "scale")
             super().__init__(*a, **kw)
 
-    def fake_iter(ct, model, tf, device, organs=None, neg_text_features=None):
+    def fake_iter(ct, model, tf, device, organs=None, neg_text_features=None,
+                  slice_axes=None):
         organs = list(range(len(CLASS_NAMES))) if organs is None else organs
         for oc in organs:
             yield oc, np.full(ct.shape, 0.1, dtype=np.float32)
@@ -168,7 +173,7 @@ def test_score_patient_passes_zscore_calibration_through(monkeypatch):
     monkeypatch.setattr(vl, "CompetitiveAssigner", SpyAssigner)
     coords = {"T2": np.argwhere(_row(shape, 3))}
     vl.score_patient(np.zeros(shape, np.float32), coords, (1.0, 1.0, 1.0),
-                     object(), None, "cpu", floor=2.0, calibration="zscore")
+                     object(), None, "cpu", floor=2.0, calibration="zscore", slice_axes=("R", "A"))
     assert captured["calibration"] == "zscore"
 
 
@@ -181,7 +186,8 @@ def test_main_default_floor_depends_on_calibration_mode():
 
 # --- BSPC revision: cross-fitted calibration + explicit negatives flag --------
 
-def _fake_iter(ct, model, tf, device, organs=None, neg_text_features=None):
+def _fake_iter(ct, model, tf, device, organs=None, neg_text_features=None,
+                  slice_axes=None):
     organs = list(range(len(CLASS_NAMES))) if organs is None else organs
     for oc in organs:
         yield oc, np.full(ct.shape, 0.1, dtype=np.float32)
@@ -201,7 +207,8 @@ def test_score_patient_forwards_crossfit_peaks_and_stats(monkeypatch):
     peaks = {n: 0.2 for n in CLASS_NAMES.values()}
     stats = {n: (0.0, 1.0) for n in CLASS_NAMES.values()}
     vl.score_patient(np.zeros(shape, np.float32), {"T2": np.argwhere(_row(shape, 3))},
-                     (1.0, 1.0, 1.0), object(), None, "cpu", peaks=peaks, stats=stats)
+                     (1.0, 1.0, 1.0), object(), None, "cpu", peaks=peaks, stats=stats,
+                     slice_axes=("R", "A"))
     assert captured == {"peaks": peaks, "stats": stats}
 
 
@@ -225,3 +232,23 @@ def test_run_config_records_every_choice_that_changes_results():
 def test_crossfit_requires_organ_stats():
     with pytest.raises(SystemExit):
         vl.parse_args(["--crossfit", "folds.json"])
+
+
+def test_score_patient_forwards_the_slice_frame_to_inference(monkeypatch):
+    """The frame must reach iter_organ_similarity unchanged, or slices are fed to
+    the model in their native DICOM orientation instead of the training frame."""
+    shape = (4, 6, 6)
+    received = []
+
+    def fake_iter(ct, model, tf, device, organs=None, neg_text_features=None,
+                  slice_axes=None):
+        received.append(slice_axes)
+        organs = list(range(len(CLASS_NAMES))) if organs is None else organs
+        for oc in organs:
+            yield oc, np.zeros(shape, np.float32)
+
+    monkeypatch.setattr(vl, "iter_organ_similarity", fake_iter)
+    coords = {"T2": np.argwhere(np.ones(shape, bool))[:3]}
+    vl.score_patient(np.zeros(shape, np.float32), coords, (1.0, 1.0, 1.0),
+                     object(), None, "cpu", slice_axes=("P", "L"))
+    assert received == [("P", "L")]
