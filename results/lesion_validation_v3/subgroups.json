@@ -1,0 +1,126 @@
+{
+  "summary": "results/lesion_validation_v3/summary.json",
+  "exploratory": true,
+  "rows": [
+    {
+      "factor": "sex",
+      "group": "F",
+      "n_patients": 18,
+      "n_lesions": 67,
+      "n_ranked": 65,
+      "mean_rank": 1.4615384615384615,
+      "chance": 2.6770879120879125,
+      "top1": 0.746268656716418
+    },
+    {
+      "factor": "sex",
+      "group": "M",
+      "n_patients": 28,
+      "n_lesions": 113,
+      "n_ranked": 109,
+      "mean_rank": 1.7431192660550459,
+      "chance": 2.7499344692005243,
+      "top1": 0.7256637168141593
+    },
+    {
+      "factor": "age",
+      "group": "<= 67.5",
+      "n_patients": 23,
+      "n_lesions": 73,
+      "n_ranked": 71,
+      "mean_rank": 1.5211267605633803,
+      "chance": 2.7186452045606972,
+      "top1": 0.7123287671232876
+    },
+    {
+      "factor": "age",
+      "group": "> 67.5",
+      "n_patients": 23,
+      "n_lesions": 107,
+      "n_ranked": 103,
+      "mean_rank": 1.7184466019417475,
+      "chance": 2.7255316689782703,
+      "top1": 0.7476635514018691
+    },
+    {
+      "factor": "primary",
+      "group": "Breast",
+      "n_patients": 5,
+      "n_lesions": 39,
+      "n_ranked": 38,
+      "mean_rank": 1.5263157894736843,
+      "chance": 2.6112468671679196,
+      "top1": 0.7435897435897436
+    },
+    {
+      "factor": "primary",
+      "group": "Lung",
+      "n_patients": 6,
+      "n_lesions": 19,
+      "n_ranked": 19,
+      "mean_rank": 1.4736842105263157,
+      "chance": 3.042105263157895,
+      "top1": 0.7368421052631579
+    },
+    {
+      "factor": "primary",
+      "group": "Prostate",
+      "n_patients": 19,
+      "n_lesions": 80,
+      "n_ranked": 77,
+      "mean_rank": 1.7532467532467533,
+      "chance": 2.755256648113791,
+      "top1": 0.775
+    },
+    {
+      "factor": "primary",
+      "group": "Renal",
+      "n_patients": 8,
+      "n_lesions": 20,
+      "n_ranked": 19,
+      "mean_rank": 1.2105263157894737,
+      "chance": 2.6184210526315788,
+      "top1": 0.75
+    },
+    {
+      "factor": "primary",
+      "group": "Other",
+      "n_patients": 8,
+      "n_lesions": 22,
+      "n_ranked": 21,
+      "mean_rank": 1.9523809523809523,
+      "chance": 2.6105442176870746,
+      "top1": 0.5454545454545454
+    },
+    {
+      "factor": "lesion_type",
+      "group": "blastic",
+      "n_patients": 21,
+      "n_lesions": 58,
+      "n_ranked": 53,
+      "mean_rank": 1.7547169811320755,
+      "chance": 2.693396226415094,
+      "top1": 0.6724137931034483
+    },
+    {
+      "factor": "lesion_type",
+      "group": "lytic",
+      "n_patients": 22,
+      "n_lesions": 53,
+      "n_ranked": 52,
+      "mean_rank": 1.5576923076923077,
+      "chance": 2.6276556776556776,
+      "top1": 0.7358490566037735
+    },
+    {
+      "factor": "lesion_type",
+      "group": "mixed",
+      "n_patients": 12,
+      "n_lesions": 69,
+      "n_ranked": 69,
+      "mean_rank": 1.608695652173913,
+      "chance": 2.8168909592822637,
+      "top1": 0.782608695652174
+    }
+  ]
+}

@@ -9,7 +9,7 @@ the slice of its voxel nearest the vertebra, the vertebra outline, and the
 nearest-pair segment. Same size and dpi as the other pipeline node images.
 Figure 1 itself is assembled outside this repository.
 
-    python scripts/make_node11_ranking.py
+    python scripts/make_node11_ranking.py --summary results/lesion_validation_v3/summary.json \n        --organ_stats results/organ_stats_all55_v3.json --out figures/paper/pipeline_nodes_v3
 """
 import argparse
 import json
@@ -40,9 +40,11 @@ def main():
     ap.add_argument("--summary", default="results/lesion_validation_v2/summary.json")
     ap.add_argument("--case", default="10355")
     ap.add_argument("--level", default="T3")
+    ap.add_argument("--organ_stats", default="results/organ_stats_all55.json")
+    ap.add_argument("--out", default=str(OUT.parent))
     a = ap.parse_args()
     info = case_from_summary(json.loads(Path(a.summary).read_text()), a.case, a.level)
-    calib = load_crossfit("results/crossfit_folds.json", "results/organ_stats_all55.json")
+    calib = load_crossfit("results/crossfit_folds.json", a.organ_stats)
     model, tf = load_organcam(ci.DEFAULT_CKPT, "cuda")
     r = render_case(info, model, tf, "cuda", calib)
 
@@ -59,10 +61,11 @@ def main():
     ax.text(0.03, 0.04, panel_label(info), color="white", fontsize=6,
             transform=ax.transAxes)
     ax.axis("off")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT, dpi=200, bbox_inches="tight", pad_inches=0.02, facecolor="white")
+    out = Path(a.out) / OUT.name
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=200, bbox_inches="tight", pad_inches=0.02, facecolor="white")
     print(f"[node11] {info['case']}:{info['level']} {panel_label(info)} "
-          f"({r['distance_mm']:.1f} mm recomputed) -> {OUT}")
+          f"({r['distance_mm']:.1f} mm recomputed) -> {out}")
 
 
 if __name__ == "__main__":
