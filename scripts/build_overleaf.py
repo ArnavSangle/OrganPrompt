@@ -1,12 +1,11 @@
-"""Package the full paper as a self-contained Overleaf upload.
+"""Package the condensed paper as a self-contained Overleaf upload.
 
 Overleaf has no notion of the repo layout, so this flattens the tree the paper
 actually depends on into one directory and zips it:
 
-    main.tex                 graphicspath rewritten to the archive root
-    sections/*.tex           unchanged
+    main_short.tex           graphicspath rewritten to the archive root
     references.bib           unchanged
-    <figure>.png             every figure main.tex actually references
+    <figure>.png             every figure main_short.tex actually references
     totalseg/<figure>.png    kept in its subdirectory, since the \\includegraphics
                              call names that path explicitly
 
@@ -28,19 +27,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAPER = ROOT / "paper"
 
-# Two documents live in paper/. "full" is main.tex plus sections/; "short" is the
-# condensed single-file main_short.tex. They are packaged separately because they
-# are genuinely different papers, not two builds of one.
+# main_short.tex is the condensed arXiv/Overleaf copy. The "full" variant --
+# main.tex plus sections/ -- was removed on 2026-12-16 along with that draft,
+# which commit 4eb40ad superseded by flattening it on 2026-08-24. The BSPC
+# submission is built by paper/revision/R<n>/marked_changes_build/build_r<n>.sh,
+# not by this script.
 VARIANTS = {
-    "full": {
-        "main": "main.tex",
-        "sections": True,
-        "stage": PAPER / "overleaf_full",
-        "zip": PAPER / "organprompt-overleaf-full.zip",
-    },
     "short": {
         "main": "main_short.tex",
-        "sections": False,
         "stage": PAPER / "overleaf_short",
         "zip": PAPER / "organprompt-overleaf-short.zip",
     },
@@ -55,8 +49,6 @@ def referenced_figures(cfg: dict) -> list[str]:
     """Every \\includegraphics target in this variant's sources."""
     pat = re.compile(r"\\includegraphics(?:\[[^]]*\])?\{([^}]*)\}")
     texs = [PAPER / cfg["main"]]
-    if cfg["sections"]:
-        texs += sorted((PAPER / "sections").glob("*.tex"))
     found: list[str] = []
     for tex in texs:
         found += pat.findall(tex.read_text(encoding="utf-8"))
@@ -79,8 +71,6 @@ def build(variant: str) -> int:
     if stage.exists():
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
-    if cfg["sections"]:
-        (stage / "sections").mkdir()
 
     # The main file, with graphicspath collapsed to the archive root. Everything
     # else about it is left alone so the repo stays the source of truth.
@@ -91,9 +81,6 @@ def build(variant: str) -> int:
         return 1
     (stage / cfg["main"]).write_text(main_tex, encoding="utf-8")
 
-    if cfg["sections"]:
-        for tex in sorted((PAPER / "sections").glob("*.tex")):
-            shutil.copy2(tex, stage / "sections" / tex.name)
     shutil.copy2(PAPER / "references.bib", stage / "references.bib")
 
     missing: list[str] = []
@@ -129,7 +116,7 @@ def build(variant: str) -> int:
 
 
 def main() -> int:
-    wanted = sys.argv[1:] or ["full"]
+    wanted = sys.argv[1:] or ["short"]
     if wanted == ["all"]:
         wanted = list(VARIANTS)
     for v in wanted:

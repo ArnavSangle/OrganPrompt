@@ -7,7 +7,12 @@ the paper's findings IS a two-word prompt error. So the appendix is generated
 from diagnostics/prompts_L*.json, the same files the ablation itself consumed.
 
 Usage:
-    python scripts/make_prompt_appendix.py     # -> paper/sections/91_prompts_generated.tex
+    python scripts/make_prompt_appendix.py     # -> paper/generated/91_prompts_generated.tex
+
+The BSPC manuscript is a single self-contained .tex with no \\input, so this
+output is not compiled directly: paste the generated block into the appendix.
+It used to be written to paper/sections/, which was removed on 2026-12-16 with
+the superseded modular draft.
 """
 import json
 import sys
@@ -17,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.labels.templates import CLASS_NAMES
 
 DIAG = Path("diagnostics")
-OUT = Path("paper/sections/91_prompts_generated.tex")
+OUT = Path("paper/generated/91_prompts_generated.tex")
 
 LEVELS = [
     ("L1", "prompts_L1_class_name.json",       "Class name only"),
