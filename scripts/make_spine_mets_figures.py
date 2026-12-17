@@ -89,6 +89,70 @@ def _peak_tumor_slice(p):
     return int(np.argmax(p.tumor_mask.sum(axis=(1, 2))))
 
 
+def draw_organ_grid(vol, ct, case, level, z):
+    """Lay out and save fig4. Pure plotting: no model, no patient I/O,
+    so the layout can be checked with synthetic arrays."""
+    n = len(CLASS_NAMES)
+    # Drawn at the printed width (\textwidth = 6.5in). Eleven columns across
+    # 6.5in leaves ~0.59in per panel, which is narrower than an 8pt column
+    # label such as "kidney-right", so the labels collided. Worse, the
+    # one-line suptitle was wider than the figure, and bbox_inches="tight"
+    # then grew the canvas to fit the title (the saved PNG came out 10.6in
+    # wide) while the axes stayed laid out for 6.5in -- the title stretched
+    # across the top and printed through the column titles.
+    # Fixed the way the earlier comment suggested and the way Appendix B.1
+    # was fixed: two stacked blocks of six and five, so each panel is ~1.08in
+    # wide, and a wrapped title that fits inside the figure width.
+    ncol = 6
+    blocks = [range(0, ncol), range(ncol, n)]       # 6 + 5
+    fig, axes = plt.subplots(6, ncol, figsize=(6.5, 7.4))
+
+    for b, cols in enumerate(blocks):
+        for slot, oc in enumerate(cols):
+            sim = vol[oc, 0]
+            # Same percentile highlight as fig3: raw similarity is routinely
+            # negative everywhere, so organs win relatively, not absolutely --
+            # an absolute cutoff would render most columns blank.
+            thresh = np.percentile(sim, 98)
+            masked = np.ma.masked_where(sim < thresh, sim)
+
+            r0 = b * 3
+            axes[r0, slot].imshow(ct, cmap="gray")
+            axes[r0, slot].set_title(CLASS_NAMES[oc], fontsize=8)
+            axes[r0 + 1, slot].imshow(sim, cmap="viridis")
+            axes[r0 + 2, slot].imshow(ct, cmap="gray")
+            axes[r0 + 2, slot].imshow(masked, cmap="viridis", alpha=0.65,
+                                      vmin=thresh, vmax=float(sim.max()))
+            for r in range(r0, r0 + 3):
+                axes[r, slot].axis("off")
+
+        # The second block holds five organs, so blank the unused slots
+        # instead of leaving empty framed axes.
+        for slot in range(len(list(cols)), ncol):
+            for r in range(b * 3, b * 3 + 3):
+                axes[r, slot].axis("off")
+
+        # Row labels sit clear of the first column. The offset and the font
+        # size are tied together -- enlarging one without the other reopens
+        # the "similarity"/"overlay" overprint this spacing fixed.
+        for r, lab in enumerate(["CT", "similarity", "overlay"]):
+            axes[b * 3 + r, 0].text(-0.30, 0.5, lab,
+                                    transform=axes[b * 3 + r, 0].transAxes,
+                                    rotation=90, va="center", ha="center",
+                                    fontsize=8, fontweight="bold")
+
+    # Wrapped onto two lines at a size that fits inside 6.5in, so the tight
+    # bbox no longer widens the canvas to accommodate it.
+    fig.suptitle("OrganPrompt organ maps on bone-metastasis CT\n"
+                 f"(Spine-Mets case {case}, {level} lesion slice {z})",
+                 fontsize=11, y=0.995)
+    fig.tight_layout(rect=[0, 0, 1, 0.965])
+    fig.subplots_adjust(hspace=0.25)
+    fig.savefig(OUT / "fig4_spine_organ_grid.svg", bbox_inches="tight", transparent=True)
+    fig.savefig(OUT / "fig4_spine_organ_grid.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
 def fig4_organ_grid(model, tf, device):
     labels = load_lesion_labels(str(Path(ROOT) / "Spine-Mets-CT-SEG_Clinical.xlsx"))
     p = load_patient(ROOT, GRID_CASE, labels)
@@ -99,51 +163,7 @@ def fig4_organ_grid(model, tf, device):
     vol = build_organ_volume(p.ct[z:z + 1], model, tf, device, slice_axes=p.axes)  # (11,1,H,W)
     ct = _ct_window(p.ct[z])
 
-    n = len(CLASS_NAMES)
-    # Drawn at the printed width (\textwidth = 6.5in). It was previously
-    # 1.35in per column, i.e. 14.85in for 11 organs, which LaTeX then shrank to
-    # 0.44x -- every 7pt label landed near 3pt on the page. At 6.5in the panels
-    # are only ~0.59in wide, so if the columns read too small, split this into
-    # two stacked blocks of six and five rather than widening it again.
-    fig, axes = plt.subplots(3, n, figsize=(6.5, 6.5 * 4.4 / (1.35 * n)))
-    for oc in range(n):
-        sim = vol[oc, 0]
-        # Same percentile highlight as fig3: raw similarity is routinely negative
-        # everywhere, so organs win relatively, not absolutely -- an absolute
-        # cutoff would render most columns blank.
-        thresh = np.percentile(sim, 98)
-        masked = np.ma.masked_where(sim < thresh, sim)
-
-        axes[0, oc].imshow(ct, cmap="gray")
-        # 11 columns across a fixed 6.5in width leaves ~0.59in per panel --
-        # column titles cannot follow the general size bump without colliding
-        # into their neighbors, so this stays close to its original size.
-        axes[0, oc].set_title(CLASS_NAMES[oc], fontsize=8)
-        axes[1, oc].imshow(sim, cmap="viridis")
-        axes[2, oc].imshow(ct, cmap="gray")
-        axes[2, oc].imshow(masked, cmap="viridis", alpha=0.65,
-                           vmin=thresh, vmax=float(sim.max()))
-        for r in range(3):
-            axes[r, oc].axis("off")
-
-    # Row labels sit well clear of the first column (-0.45 rather than -0.12).
-    # Font size here is tied to that offset -- enlarging one without the other
-    # reopens the exact "similarity"/"overlay" overprint this spacing fixed.
-    for r, lab in enumerate(["CT", "similarity", "overlay"]):
-        axes[r, 0].text(-0.45, 0.5, lab, transform=axes[r, 0].transAxes,
-                        rotation=90, va="center", ha="center", fontsize=8,
-                        fontweight="bold")
-
-    # Suptitle kept modest and given real headroom (rect top dropped to 0.90,
-    # from 0.96): at the larger paper-wide base font it was tall enough to
-    # print through the column titles below it.
-    fig.suptitle(f"OrganPrompt organ maps on bone-metastasis CT "
-                 f"(Spine-Mets case {GRID_CASE}, {GRID_LEVEL} lesion slice {z})",
-                 fontsize=13)
-    fig.tight_layout(rect=[0, 0, 1, 0.90])
-    fig.savefig(OUT / "fig4_spine_organ_grid.svg", bbox_inches="tight", transparent=True)
-    fig.savefig(OUT / "fig4_spine_organ_grid.png", dpi=300, bbox_inches="tight")
-    plt.close(fig)
+    draw_organ_grid(vol, ct, GRID_CASE, GRID_LEVEL, z)
     print(f"[spine_figs] wrote {OUT / 'fig4_spine_organ_grid.png'}")
 
 
