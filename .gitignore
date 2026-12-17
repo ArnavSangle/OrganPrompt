@@ -69,7 +69,10 @@ paper/*.pdf
 paper/pdflatex*.fls
 texput.log
 
-# Peer-review material is confidential; journal/third-party documents are not ours
+# Local-only working material: session logs, journal/third-party documents,
+# Zotero exports. Peer-review material is confidential and third-party documents
+# are not ours, so none of this belongs in the repo.
+_local/
 BSPC-D-26-16296-reviews.zip
 paper/revision/
 Guide for authors*.pdf

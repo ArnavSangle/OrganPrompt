@@ -190,13 +190,26 @@ In effect: **a two-word error in one of eleven prompts cost 55 IoU points on the
 
 ## Setup
 
+Python 3.12 is what the project is developed and tested on.
+
 ```bash
 python -m venv .venv
 .venv\Scripts\activate        # Windows
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-pip install open_clip_torch nibabel scipy matplotlib pytest
+pip install open_clip_torch transformers timm nibabel scipy matplotlib pytest
 pip install pydicom openpyxl   # bone-metastasis index (Phase 1): DICOM + clinical xlsx
+pip install anthropic          # imported by src/labels/generator.py (caption generation)
 ```
+
+`transformers` and `timm` are not optional: `open_clip` loads the BiomedCLIP text tower from the
+HuggingFace hub, and without `transformers` every model, Grad-CAM and patch-similarity test fails
+with "Please `pip install transformers` to use pre-trained HuggingFace models".
+
+The `--index-url` pins the CUDA 12.8 wheels. Those are also the right ones for Blackwell cards
+(RTX 50-series, sm_120); the default PyPI wheels are CPU-only on Windows.
+
+Verify the install with `pytest` — expect 264 passed, 3 skipped. The first run downloads the
+BiomedCLIP weights from the HuggingFace hub, so give it a few minutes.
 
 Download the [TotalSegmentator dataset v2.0.1](https://zenodo.org/records/10047292) and unzip to `Totalsegmentator_dataset_v201/` in the project root.
 
