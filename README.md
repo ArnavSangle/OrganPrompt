@@ -1,6 +1,8 @@
 # OrganPrompt
 
-Text-supervised weakly-supervised organ localization in CT slices. Fine-tunes [BioMedCLIP](https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224) with a patch-level contrastive loss so that per-patch text–image cosine similarity acts as a segmentation map — no per-pixel labels required at inference.
+Text-prompted organ localization in CT slices from coarse patch-level supervision. Fine-tunes [BiomedCLIP](https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224) with a patch-level contrastive loss so that per-patch text–image cosine similarity acts as a segmentation map, read straight off the forward pass with no decoder.
+
+> **On "weakly supervised".** Earlier versions of this README, and the original submission, called this weakly supervised. It is not. Training pools ground-truth masks to a 14×14 grid (196 labels per slice, 256× coarser than the image), which is coarse *mask-derived spatial* supervision, and needing no mask at inference is standard for supervised segmentation, not an annotation saving. The term was removed from the title, abstract and claims during peer review and is avoided here except when describing other people's methods.
 
 ## Results
 
@@ -63,16 +65,16 @@ Large, morphologically-distinct organs (liver, lungs, heart) reach 0.79-0.83 IoU
 
 ## Comparison to fully-supervised segmentation
 
-To contextualize these weakly-supervised results, we compare against [TotalSegmentator](https://pubs.rsna.org/doi/10.1148/ryai.230024) (Wasserthal et al., *Radiology: AI* 2023) — a fully-supervised 3D nnU-Net trained on the same dataset with dense per-voxel labels. Its published per-structure Dice (from the repo's `resources/results_all_classes_v1.json`) is the supervised reference ceiling; overall mean Dice across all 104 structures is **0.943**.
+To contextualize these results, we compare against [TotalSegmentator](https://pubs.rsna.org/doi/10.1148/ryai.230024) (Wasserthal et al., *Radiology: AI* 2023) — a fully-supervised 3D nnU-Net trained on the same dataset with dense per-voxel labels. Its published per-structure Dice (from the repo's `resources/results_all_classes_v1.json`) is the supervised reference ceiling; overall mean Dice across all 104 structures is **0.943**.
 
 **Metric caveat — do not subtract these columns.** The two numbers are *not* the same metric:
 
 - **OrganPrompt** reports **2D per-slice Dice** on organ-present axial slices (top-K per volume).
 - **TotalSegmentator** reports **3D volumetric Dice** over whole volumes.
 
-2D slice Dice on organ-present slices is systematically *more forgiving* than 3D volumetric Dice (no empty or partial-boundary slices dragging the average down), so the true supervised → weakly-supervised gap is **wider** than the raw column difference suggests. Treat the TotalSegmentator column as an approximate upper bound achievable *with* full pixel supervision, not a like-for-like benchmark.
+2D slice Dice on organ-present slices is systematically *more forgiving* than 3D volumetric Dice (no empty or partial-boundary slices dragging the average down), so the true gap to full pixel supervision is **wider** than the raw column difference suggests. Treat the TotalSegmentator column as an approximate upper bound achievable *with* full pixel supervision, not a like-for-like benchmark.
 
-| Organ | OrganPrompt Dice (2D, weakly-sup.) | TotalSegmentator Dice (3D, fully-sup.) |
+| Organ | OrganPrompt Dice (2D, patch-sup.) | TotalSegmentator Dice (3D, fully-sup.) |
 |---|---:|---:|
 | Liver | 0.893 | 0.965 |
 | Spleen | 0.768 | 0.983 |
@@ -161,7 +163,7 @@ To characterize how much the model actually uses the prompt text (rather than me
 
 **3a. Adversarial robustness scales with how much organ-intrinsic (non-positional) anatomy the prompt contains.** The two lungs receive the *same* L5 transformation but respond very differently: lung-left collapses 0.83 → 0.36 (-57%) while lung-right degrades only 0.78 → 0.63 (-19%). Reading the prompts explains the gap. Every left/right token flips under the swap, so lung-left's distinguishing clause — *"slightly smaller than the right due to the heart pushing into the left hemithorax"* — inverts cleanly and ends up describing the other lung, leaving nothing pointing at the correct organ. Lung-right's prompt contains a laterality-**independent** clause the swap cannot corrupt: *"Three lobes are present, divided by fissures visible as thin lines."* The right lung genuinely has three lobes and the left has two, so that sentence keeps pointing at the right lung no matter how the position words are flipped. The practical implication is that prompt robustness is controllable: including morphological cues that are invariant under position swaps (lobe count, characteristic shape) hardens a bilateral class against exactly the failure mode L5 probes.
 
-**4. Pancreas is data-limited, not prompt-limited.** IoU stays at 0.21-0.22 across every level, including L1 (just the word "pancreas") and L4 (full description). Prompt engineering will not fix pancreas; the ceiling is inherent to weakly-supervised text-driven segmentation for small, low-contrast structures.
+**4. Pancreas is data-limited, not prompt-limited.** IoU stays at 0.21-0.22 across every level, including L1 (just the word "pancreas") and L4 (full description). Prompt engineering will not fix pancreas; the ceiling is inherent to text-driven segmentation at this patch resolution for small, low-contrast structures.
 
 ### Unintended natural experiment
 
@@ -305,12 +307,18 @@ python scripts/batch_index.py --device cuda
 # qualitative overlay: tumor + top-scoring organ map on the peak tumor slice
 python scripts/visualize_index.py --case 10355 --device cuda
 
-# organ-transfer sanity check on CT-ORG before trusting the index
-python scripts/eval_organ_transfer.py --vol <ctorg volume> --labels <ctorg labels> --device cuda
 ```
 
-α/β weighting, per-patient aggregation (currently max-over-organs), and organ thresholds
-are open parameters — to be tuned once real per-patient scores exist across the full cohort.
+> **This per-patient path is superseded.** It is kept because the loaders and the organ-volume
+> builder underneath it are still what the current analysis uses, but three things above it have
+> since changed. The α/β blend of overlap and proximity was **removed**: vertebra voxels are
+> stripped from every organ mask before scoring, so the overlap term is identically zero and the
+> blend orders organs exactly as minimum distance does. The analysis is now defined directly as a
+> ranking by minimum physical distance, per involved vertebra rather than per patient
+> (`scripts/validate_lesions.py`, below). And the CT-ORG transfer check was **dropped** — its
+> volumes arrive in three orientations and in 8 of 30 audited cases the liver sits opposite to what
+> the header implies, so that check's orientation cannot be established.
+> `results/bone_index/summary.json` dates from July 2026 and predates all three corrections.
 
 ### Qualitative organ maps on bone-metastasis CT
 
@@ -318,11 +326,32 @@ The same per-organ visualization used for the TotalSegmentator pipeline, applied
 
 ![Spine-Mets organ grid](figures/paper/fig4_spine_organ_grid.png)
 
-Lesion overlays across the index-score range, showing what a low, mid, and high index score actually look like:
+That grid highlights the top 2% of each slice's own similarity distribution rather than an absolute
+cutoff: raw patch-text similarity is routinely negative everywhere on a slice, and organs win
+*relatively* rather than absolutely, so an absolute-zero threshold renders most panels blank.
+Regenerate with `python scripts/make_spine_mets_figures.py`.
 
-![Spine-Mets lesion overlays](figures/paper/fig5_spine_lesion_overlays.png)
+**What the ranking actually measures**, on three involved vertebrae — two successes and one failure:
 
-Both figures highlight the top 2% of each slice's own similarity distribution rather than an absolute cutoff: raw patch-text similarity is routinely negative everywhere on a slice, and organs win *relatively* rather than absolutely, so an absolute-zero threshold renders most panels blank. Regenerate with `python scripts/make_spine_mets_figures.py`.
+![What the ranking measures](figures/paper/fig3_qualitative.png)
+
+Each panel draws the finalized `CompetitiveAssigner` mask for the top-ranked organ (filled: blue if
+anatomically expected at that level, brick if not), the involved vertebra as a red outline projected
+over all its slices, and a white segment joining the two closest points, whose 3D distance is in the
+title. Unlike a raw similarity heatmap this is the *same mask that produced the rank*, floor and
+connected-component logic included, and every outcome is read from the summary rather than
+hard-coded. The third panel is the diagnosed femur failure made visible: the "femur-right" mask lies
+inside the liver, 76 mm from an L2 vertebra, and no kidney mask is returned for that patient at all.
+It was chosen by a stated rule — the first vertebra in case order whose top-ranked organ is a femur
+not expected at its level — not by appearance. Regenerate with:
+
+```bash
+python scripts/make_qualitative_figure.py --summary results/lesion_validation_v3/summary.json --organ_stats results/organ_stats_all55_v3.json
+```
+
+Pass `--organ_stats` explicitly: the script still defaults to the pre-v3 `organ_stats_all55.json`,
+which would rebuild the figure with superseded calibration constants. It reuses `results/figure_cache`
+and only touches the GPU when a case is missing from the cache or `--refresh` is given.
 
 ### Per-lesion validation
 
@@ -335,18 +364,47 @@ python scripts/validate_lesions.py --device cuda   # -> results/lesion_validatio
 python scripts/analyze_lesions.py                  # patient-clustered bootstrap CI + permutation p
 ```
 
-**Headline result:** mean rank 1.78 (95% CI [1.56, 2.03], patient-clustered bootstrap),
-top-1 0.62 / top-3 0.89, chance 2.91, permutation p < 0.0001 — chance is excluded from
-the CI. **T1–T11 all beat chance** (T8/T9 perfect at rank 1.00); L3/L4 beat it clearly;
-**T12, L1, L2 and L5** sit at or below chance. 34/180 lesions top-rank an anatomically
-impossible organ, concentrated in bladder and femur phantoms.
+**Headline result (v3, input-orientation corrected):** mean rank **1.64** (95% CI [1.40, 1.93],
+patient-clustered bootstrap), top-1 **0.733** / top-3 **0.889**, 174/180 vertebrae rankable,
+chance **2.72**, permutation p < 0.0001 (no permutation out of 20,000 reached the observed value) —
+chance lies outside the CI. Only **L2 and L3** sit at or below chance; every other level beats it,
+with T3–T9 and T11 perfect at rank 1.00. Nine lesions top-rank an anatomically unexpected organ
+within 50 mm.
 
-Note that T11 moved from below chance to above it as a *consequence* of the T11/T12
-anatomy fix, not as a separate change: adding lungs to the expected set at that level
-both corrected the answer key and enlarged the expected set, which lowers chance there.
-The failure band is therefore narrower than earlier write-ups of this result stated — it
-is T12–L2 plus L5, and the figure derives the band from the data rather than naming
-levels, so it cannot drift out of sync again.
+> **An input-orientation error was found on 2026-12-03 and corrected.** Every Spine-Mets slice had
+> been passed to the model in its DICOM in-plane frame, which is the training frame transposed *and*
+> mirrored. It moved every downstream number here. It does **not** affect the TotalSegmentator
+> results above, where training and testing share one orientation. The fix is `src/data/orientation.py`;
+> every inference call now carries its input orientation and a test covers the conversion. The rerun
+> configuration was written down before the rerun in
+> `docs/preregistration/2026-12-03-orientation-rerun.md`, and only the calibration constants were
+> refitted. For the record, the superseded values were mean rank 1.78 / chance 2.91 (original
+> submission) and 1.82 / 2.68 (first revision).
+
+**Chance is the returned-set null.** An organ that competitive assignment reports absent is unranked,
+so the observed rank is taken among the organs actually returned — about nine per vertebra. The null
+permutes each vertebra's returned set rather than all eleven organs. Older write-ups quoting a chance
+of 2.91, 3.01 or 2.96 used the eleven-organ definition and are superseded.
+
+**The ranking beats chance but not anatomy.** An anatomy-only comparator built from 200 TotalSegmentator
+*training* volumes — median minimum surface distance from each vertebra level to each organ, nothing
+image-derived — reaches mean rank **1.24** (95% CI [1.18, 1.31]), top-1 0.833, top-3 1.000. The model
+is **0.39 ranks worse** (95% CI [0.15, 0.68]). So what this supports is *transfer*, not added value:
+frozen organ maps carry to an unseen collection and protocol well enough to beat chance by a wide
+margin, and fall short of simply knowing the vertebral level. The residual errors are concentrated
+in the femur classes and at L2–L3.
+
+**What the failures are made of (this changed with v3):**
+
+- **Bladder is mostly correct now** — 12 top-1 wins, 9 of them right, never unexpected within 50 mm.
+  Under the mirrored input it won 32 times with 7 right, so the earlier "bladder is a broken class"
+  diagnosis was an artifact of the orientation error and is withdrawn.
+- **Femur is still broken** — 14 top-1 wins, 1 correct. A femur mask is returned for 148 (left) and
+  161 (right) of the 180 vertebrae, including most thoracic levels, and six of the nine unexpected
+  within-50 mm detections are femur masks.
+- **A new, undiagnosed failure at L2–L3** — the liver or spleen ranks first at 17 of 29 vertebrae,
+  58 mm or more away, and no kidney mask is returned at 8 of them. The maps simply miss the kidneys
+  there. No explanation yet, and the paper says so.
 
 Two hypotheses for the phantom pattern were tested and rejected as clean explanations:
 
@@ -360,40 +418,55 @@ Two hypotheses for the phantom pattern were tested and rejected as clean explana
   aorta prompt — both beating the organ's own defined classmates. Motivated an
   experiment, not a fix on its own (see below).
 
-**Calibration variants tested** (each a single pre-registered run against the 180-lesion
-set, reported as-is, not retuned after seeing results):
+**Calibration variants tested** (each a single pre-registered run against the 180-lesion set,
+reported as-is, not retuned after seeing results). All three rows below are v3: corrected SEG
+placement *and* corrected input orientation, cross-fitted calibration, corrected expected-organ
+table — so they are directly comparable to each other and to the headline above. "Unexpected top-1"
+counts vertebrae whose top-ranked organ is not expected at that level, within 50 mm.
 
-Both variants were run *before* the T11/T12 lung ground-truth fix, so they are scored
-against the stricter pre-fix `EXPECTED` table. **They must be compared against the pre-fix
-baseline row below (mean rank 1.94), not against the current headline 1.78** — that
-difference is the answer key changing, not the method. Chance moves with the answer key
-too: 3.01 pre-fix, 2.91 post-fix.
+| variant | mean rank | top1 / top3 | ranked | unexpected top-1 | bilateral pair splits | verdict |
+|---|---|---|---|---|---|---|
+| **baseline** (ratio-to-peak, floor 0.6) | **1.64** | **0.73 / 0.89** | 174/180 | 9/180 | 48/540 | adopted |
+| + rib/humerus/aorta hard negatives | 1.68 | 0.63 / 0.89 | 173/180 | 26/180 | 318/540 | not adopted |
+| z-score floor (`mean + 2·sd`) | 1.87 | 0.62 / 0.85 | 172/180 | 57/180 | 0/540 | not adopted |
 
-| variant | `EXPECTED` | mean rank | top1 / top3 | ranked | impossible top-1 | bilateral pair splits | verdict |
-|---|---|---|---|---|---|---|---|
-| **baseline, current** (ratio-to-peak, floor 0.6) | post-fix | **1.78** | 0.62 / 0.89 | 178/180 | 34/180 | 34/540 | adopted |
-| baseline, pre-fix — *comparator for the two rows below* | pre-fix | 1.94 | 0.59 / 0.86 | 178/180 | 38/180 | 34/540 | superseded |
-| + rib/humerus/aorta hard negatives | pre-fix | 2.04 | 0.53 / 0.82 | 171/180 | 37/180 | 58/540 (lung 46, new) | mixed/negative |
-| z-score calibration (`mean + 2·sd`) | pre-fix | 1.82 | 0.50 / 0.83 | 164/180 | 79/180 | 0/540 (perfect) | mixed/negative |
+**Read top-1/top-3, not mean rank, when comparing these.** Both variants leave more vertebrae
+unrankable than the baseline, so their mean ranks average over a smaller, easier subset — which
+flatters the one column that looks closest. Top-1 and top-3 are computed over all 180 and both
+variants fall there.
 
-The `ranked` column is a second reason to read the mean-rank column cautiously: both
-variants leave more lesions unrankable than the baseline does (9 and 14 more
-respectively), so their mean ranks average over an easier, smaller subset. Both variants'
-top-1/top-3, which are computed over all 180, fall regardless — that is the cleaner
-signal, and it points the same way.
+Global hard negatives traded one confusion for another. `femur-left` was never returned at all, so
+femur pairs split at 171 vertebrae against the baseline's 37, and lung pairs — which never split in
+the baseline — split 142 times. The mechanism is specific: the rib negative is subtracted from
+*every* organ's score, not just femur's, so it bleeds into the lungs at the rib–lung boundary where
+lung tissue legitimately abuts rib. A per-organ-scoped version (humerus/rib against the femurs only,
+aorta against bladder only) targets that mechanism and has not been tried.
 
-Pair splits are unchanged by the anatomy fix (34/540 in both baseline rows), as expected:
-splitting depends on the mask geometry, which the fix did not touch — only on the answer
-key it is scored against.
+The z-score floor removed bilateral pair splitting entirely, 48 to 0, but raised unexpected top-1
+detections sixfold, 9 to 57, with 30 of those 57 winning at 1 mm or less — the floor is permissive
+enough that most organs retain a sliver of territory almost everywhere instead of correctly
+vanishing. A smaller k was deliberately not tried; k=2 was pre-registered, and retuning it after
+seeing the result would defeat the point.
 
-Global hard negatives traded a femur/rib confusion for a new lung-boundary one (the
-negative bled into lung's own scoring since it was applied everywhere, not per-organ).
-The z-score floor is more permissive than the ratio floor — it lets most organs retain a
-sliver of territory almost everywhere, which zeroes out bilateral asymmetry but roughly
-doubles impossible detections, since organs with no business near a lesion still win it
-at trivial (0–1mm) distance. Neither is a clean win; both are documented in
-`results/lesion_validation_negatives/` and `results/lesion_validation_zscore/` /
-`results/lesion_validation_scale_check/` respectively.
+Both are documented in `results/lesion_validation_negatives_v3/` and
+`results/lesion_validation_zscore_v3/`.
+
+Two hypotheses for the phantom pattern were tested and rejected as clean explanations:
+
+- **Field-of-view** (`scripts/scan_extent.py`) — whether phantom patients' scans simply don't extend
+  far enough to contain the true organ. Rejected: phantom patients have *more* caudal coverage than
+  clean ones (median 122 mm vs 88.5 mm below the last segmented vertebra). After the orientation fix
+  only 6 phantoms across 4 patients remain, too few to compare at all.
+- **Missing-class / prompt confusion** (`scripts/prompt_confusion.py`) — a text-encoder-only
+  diagnostic showing the femur prompt embeds almost identically to an undefined humerus/scapula
+  prompt, and the bladder prompt closest to an undefined aorta prompt, both beating the organ's own
+  defined classmates. It still explains the surviving femur failure, but it motivated an experiment
+  rather than a fix (see the negatives row above).
+
+**The expected-organ table disagrees with independent anatomy at L1 and L5.** The comparator puts the
+right lung nearest L1 (median 14 mm) and both kidneys and the bladder nearer L5 than either femur.
+The table was deliberately *not* changed — editing the answer key after seeing results would tune the
+reference standard to the outcome. It is reported as a limitation instead.
 
 ## Project structure
 
